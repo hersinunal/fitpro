@@ -6,69 +6,82 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="FIT-PRO 40">
-    <title>FIT-PRO 40 | Akıllı Performans & Takip Sistemi</title>
-    
+    <title>FIT-PRO 40 V2 | Akıllı Performans & Takip Sistemi</title>
+
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
-                        brand: { 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        brand: { 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857' },
                         darkbg: '#090d16',
                         cardbg: '#131b2e',
                         accent: '#3b82f6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
                     }
                 }
             }
-        }
+        };
     </script>
-    <!-- FontAwesome & Chart.js -->
+
+    <!-- Icons & Charts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
         body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
         .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
+
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-8px); }
             40%, 80% { transform: translateX(8px); }
         }
         .animate-shake { animation: shake 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show { animation: toastIn 0.25s ease-out forwards; }
     </style>
 </head>
-<body class="bg-darkbg text-slate-100 min-h-screen">
+<body class="bg-darkbg text-slate-100 min-h-screen overflow-x-hidden">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastBox" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-base"></i>
+        <span id="toastText"></span>
+    </div>
 
     <!-- ========================================== -->
     <!-- 1. GÜVENLİK VE GİRİŞ EKRANI (AUTH OVERLAY) -->
     <!-- ========================================== -->
     <div id="authOverlay" class="fixed inset-0 z-50 bg-darkbg flex flex-col items-center justify-center p-4">
         <div id="authCard" class="w-full max-w-xs bg-cardbg border border-slate-800 rounded-3xl p-6 shadow-2xl text-center space-y-5 transition-all">
-            
             <div class="flex flex-col items-center space-y-2">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white font-black text-2xl shadow-xl shadow-brand-500/25">
                     40+
                 </div>
-                <h1 class="text-lg font-extrabold text-white tracking-wide mt-1">FIT-PRO <span class="text-brand-500">40</span></h1>
+                <h1 class="text-lg font-extrabold text-white tracking-wide mt-1">FIT-PRO <span class="text-brand-500">40</span> <span class="text-[10px] font-bold bg-brand-500/15 text-brand-400 px-1.5 py-0.5 rounded-md align-middle">V2</span></h1>
                 <p class="text-xs text-slate-400">Kişisel Performans & Takip Sistemi</p>
             </div>
 
-            <div class="space-y-3 pt-2">
-                <div class="relative">
-                    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN Kodu Girin"
-                        class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-2xl py-3 px-4 text-center text-lg font-bold tracking-widest text-white focus:outline-none transition placeholder:text-slate-600 placeholder:text-xs placeholder:tracking-normal">
-                </div>
+            <div class="space-y-3 pt-1">
+                <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN Kodu Girin"
+                    class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-2xl py-3 px-4 text-center text-lg font-bold tracking-widest text-white focus:outline-none transition placeholder:text-slate-500 placeholder:text-xs placeholder:tracking-normal">
 
                 <div id="pinError" class="text-xs text-rose-400 font-semibold hidden flex items-center justify-center gap-1">
                     <i class="fa-solid fa-circle-exclamation"></i> Hatalı PIN kodu!
@@ -83,11 +96,9 @@
                     <i class="fa-solid fa-lock-open"></i> Giriş Yap
                 </button>
             </div>
-
             <p class="text-[10px] text-slate-500">Özel şifreli kişisel antrenman veri tabanı</p>
         </div>
     </div>
-
 
     <!-- ========================================== -->
     <!-- 2. ANA UYGULAMA ALANI                     -->
@@ -102,15 +113,15 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-bold text-white leading-tight">FIT-PRO <span class="text-brand-500">40</span></h1>
-                    <p class="text-[10px] text-slate-400" id="syncStatus">● Google Sheets Bağlı</p>
+                    <p class="text-[10px] text-slate-400" id="syncStatus">● Bağlanıyor...</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="syncAllWithSheets()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+                <button type="button" onclick="syncAllWithSheets()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-rotate text-brand-500" id="syncIcon"></i>
                     <span class="text-[11px]">Eşitle</span>
                 </button>
-                <button onclick="lockApp()" title="Uygulamayı Kilitle" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 rounded-lg border border-slate-700 text-xs transition">
+                <button type="button" onclick="lockApp()" title="Uygulamayı Kilitle" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 rounded-lg border border-slate-700 text-xs transition">
                     <i class="fa-solid fa-lock"></i>
                 </button>
             </div>
@@ -119,113 +130,242 @@
         <!-- Main Container -->
         <main class="max-w-md mx-auto px-4 pt-4">
 
-            <!-- VIEW 1: WORKOUT -->
-            <section id="view-workout" class="app-view space-y-4">
-                
-                <!-- Program Selector & Day Card -->
+            <!-- ========================================== -->
+            <!-- VIEW 1: ÖZET (DASHBOARD — AÇILIŞ EKRANI)   -->
+            <!-- ========================================== -->
+            <section id="view-dashboard" class="app-view space-y-4">
+
+                <!-- Hero Card: Bugünün Görevi -->
+                <div id="dashHeroCard" class="bg-gradient-to-br from-cardbg via-cardbg to-emerald-950/40 p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span id="dashTodayDate" class="text-[11px] text-slate-400 font-medium">Bugün</span>
+                        <span id="dashDayTypeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 uppercase tracking-wider">Yükleniyor</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 id="dashHeroTitle" class="text-base font-extrabold text-white leading-snug">Yükleniyor...</h2>
+                            <p id="dashHeroSubtitle" class="text-xs text-slate-400 mt-0.5">Optimum V3 · Salı · Perşembe · Cmt · Paz</p>
+                        </div>
+                        <div id="dashHeroIcon" class="w-11 h-11 shrink-0 rounded-2xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-dumbbell"></i>
+                        </div>
+                    </div>
+
+                    <!-- Haftalık 4/4 Çubuğu -->
+                    <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800/80 space-y-2">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400 font-medium">Bu Hafta</span>
+                            <span id="dashWeekCount" class="font-bold text-brand-400">0 / 4 Antrenman</span>
+                        </div>
+                        <div id="dashWeekPills" class="grid grid-cols-7 gap-1.5 text-center"></div>
+                    </div>
+
+                    <!-- Aksiyon Butonu -->
+                    <button type="button" id="dashStartBtn" onclick="goToTodayWorkout()" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 active:scale-[0.98] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition">
+                        <i class="fa-solid fa-play"></i> <span id="dashStartBtnText">Antrenmana Başla</span>
+                    </button>
+                </div>
+
+                <!-- 2x2 Motivasyon KPI Kartları -->
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Devamlılık -->
+                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Devamlılık</span>
+                            <i class="fa-solid fa-fire text-amber-400 text-xs"></i>
+                        </div>
+                        <div id="kpiAdherencePct" class="text-xl font-black text-white">--%</div>
+                        <div id="kpiAdherenceSub" class="text-[10px] text-slate-400">-- / -- planlanan seans</div>
+                    </div>
+
+                    <!-- Toplam Tonaj -->
+                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Toplam Yük</span>
+                            <i class="fa-solid fa-weight-hanging text-brand-400 text-xs"></i>
+                        </div>
+                        <div id="kpiTonnage" class="text-xl font-black text-white">-- Ton</div>
+                        <div id="kpiTonnageSub" class="text-[10px] text-slate-400">-- kg kaldırıldı</div>
+                    </div>
+
+                    <!-- Toplam Tekrar & Set -->
+                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Toplam Tekrar</span>
+                            <i class="fa-solid fa-repeat text-blue-400 text-xs"></i>
+                        </div>
+                        <div id="kpiReps" class="text-xl font-black text-white">--</div>
+                        <div id="kpiSetsSub" class="text-[10px] text-slate-400">-- tamamlanan set</div>
+                    </div>
+
+                    <!-- Toplam Bisiklet -->
+                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Toplam Bisiklet</span>
+                            <i class="fa-solid fa-person-biking text-purple-400 text-xs"></i>
+                        </div>
+                        <div id="kpiBike" class="text-xl font-black text-white">-- Sa</div>
+                        <div id="kpiBikeSub" class="text-[10px] text-slate-400">-- dakika kardiyo</div>
+                    </div>
+                </div>
+
+                <!-- Hızlı Su Takibi Barı -->
+                <div class="bg-cardbg p-3.5 rounded-2xl border border-slate-800 shadow-md space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-droplet"></i>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-semibold uppercase">Günlük Su</div>
+                                <div class="text-sm font-extrabold text-white"><span id="dashWaterDisplay">0</span> <span class="text-xs font-medium text-slate-400">/ 2.500 ml</span></div>
+                            </div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="addWater(-250)" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 rounded-lg text-xs font-bold border border-slate-800">-250</button>
+                            <button type="button" onclick="addWater(250)" class="px-2.5 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-lg text-xs font-bold border border-blue-500/30">+250</button>
+                            <button type="button" onclick="addWater(500)" class="px-2.5 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-lg text-xs font-bold border border-blue-500/30">+500</button>
+                        </div>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="dashWaterBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Haftalık Tonaj Grafiği -->
+                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-md space-y-2">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-area text-brand-500"></i> Haftalık Tonaj Trendi (kg)
+                        </h3>
+                        <span id="dashBestWeek" class="text-[10px] text-brand-400 font-semibold">Rekor: --</span>
+                    </div>
+                    <div class="relative h-44">
+                        <canvas id="dashTonnageChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: ANTRENMAN                          -->
+            <!-- ========================================== -->
+            <section id="view-workout" class="app-view hidden space-y-4">
+
+                <!-- Program Seçici & Gün Kartı -->
                 <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
                     <div class="flex justify-between items-center">
-                        <span id="currentDayBadge" class="bg-brand-500/10 text-brand-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border border-brand-500/30">Pazartesi</span>
-                        <span id="targetDurationBadge" class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1 text-brand-500"></i> 40 Dk Güç + 20-25 Dk Kardiyo</span>
+                        <span id="currentDayBadge" class="bg-brand-500/10 text-brand-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border border-brand-500/30">Salı</span>
+                        <span id="targetDurationBadge" class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1 text-brand-500"></i> 35-40 Dk Güç + 25 Dk Bisiklet</span>
                     </div>
                     <div>
                         <h2 id="workoutTitle" class="text-base font-bold text-white">Yükleniyor...</h2>
                         <p id="workoutDesc" class="text-xs text-slate-400 mt-0.5">Program Google Tablodan getiriliyor.</p>
                     </div>
-                    <div class="flex gap-2">
-                        <select id="programSelector" onchange="changeActiveProgram(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
-                            <option value="auto">📅 Otomatik Gün Seçimi</option>
-                            <option value="Pazartesi">🏋️ Pazartesi: Üst Vücut A</option>
-                            <option value="Salı">😴 Salı: Tam Dinlenme</option>
-                            <option value="Çarşamba">🔥 Çarşamba: Alt Vücut A</option>
-                            <option value="Perşembe">😴 Perşembe: Tam Dinlenme</option>
-                            <option value="Cuma">⚡ Cuma: Üst Vücut B</option>
-                            <option value="Cumartesi">💥 Cumartesi: Alt Vücut B</option>
-                            <option value="Pazar">🚶 Pazar: Tam Dinlenme (Aile Günü)</option>
-                        </select>
+                    <select id="programSelector" onchange="changeActiveProgram(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                        <option value="auto">📅 Otomatik Gün Seçimi</option>
+                        <option value="Pazartesi">😴 Pazartesi: Tam Dinlenme</option>
+                        <option value="Salı">🏋️ Salı: Üst Vücut A</option>
+                        <option value="Çarşamba">😴 Çarşamba: Tam Dinlenme</option>
+                        <option value="Perşembe">🔥 Perşembe: Alt Vücut A + Ek Kol</option>
+                        <option value="Cuma">😴 Cuma: Tam Dinlenme</option>
+                        <option value="Cumartesi">⚡ Cumartesi: Üst Vücut B</option>
+                        <option value="Pazar">💥 Pazar: Alt Vücut B</option>
+                    </select>
+                </div>
+
+                <!-- Canlı İlerleme & Tonaj Çubuğu -->
+                <div id="liveProgressBar" class="hidden bg-cardbg border border-slate-800 px-3.5 py-2.5 rounded-2xl space-y-1.5 shadow-md">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="text-slate-400 font-semibold"><i class="fa-solid fa-bolt text-brand-400 mr-1"></i> Canlı Seans</span>
+                        <span id="liveStatsText" class="font-bold text-white font-mono">0 / 0 Set · 0 kg</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="liveProgressFill" class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- Rest Timer Bar -->
-                <div id="timerBar" class="bg-cardbg border border-slate-800 p-3.5 rounded-2xl flex items-center justify-between shadow-md">
-                    <div class="flex items-center gap-2.5">
-                        <div class="bg-blue-500/10 text-blue-400 p-2.5 rounded-xl border border-blue-500/20">
-                            <i class="fa-solid fa-stopwatch text-lg"></i>
+                <!-- Gelişmiş Dinlenme Sayacı (45s / 60s / 90s) -->
+                <div id="timerBar" class="bg-cardbg border border-slate-800 p-3.5 rounded-2xl space-y-2 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="bg-blue-500/10 text-blue-400 p-2 rounded-xl border border-blue-500/20">
+                                <i class="fa-solid fa-stopwatch text-base"></i>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Dinlenme Sayacı</div>
+                                <div id="timerDisplay" class="text-xl font-black font-mono text-white leading-none mt-0.5">00:60</div>
+                            </div>
                         </div>
-                        <div>
-                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Set Dinlenme Sayacı</div>
-                            <div id="timerDisplay" class="text-xl font-black font-mono text-white">00:45</div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="startTimer(45)" class="bg-slate-900 hover:bg-slate-800 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700">45s</button>
+                            <button type="button" onclick="startTimer(60)" class="bg-slate-900 hover:bg-slate-800 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700">60s</button>
+                            <button type="button" onclick="startTimer(90)" class="bg-slate-900 hover:bg-slate-800 text-brand-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-brand-500/30">90s</button>
+                            <button type="button" onclick="resetTimer()" class="bg-rose-950/40 hover:bg-rose-900/50 text-rose-400 px-2 py-1.5 rounded-lg text-xs border border-rose-800/50"><i class="fa-solid fa-rotate-left"></i></button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="startTimer(45)" class="bg-slate-900 hover:bg-slate-800 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700">45s</button>
-                        <button onclick="startTimer(60)" class="bg-slate-900 hover:bg-slate-800 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700">60s</button>
-                        <button onclick="resetTimer()" class="bg-rose-950/40 hover:bg-rose-900/50 text-rose-400 px-2.5 py-1.5 rounded-lg text-xs border border-rose-800/50"><i class="fa-solid fa-rotate-left"></i></button>
+                    <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="timerProgress" class="h-full bg-blue-400 rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- Ağırlık Egzersizleri Listesi -->
+                <!-- Egzersiz Listesi -->
                 <div id="exerciseList" class="space-y-3">
                     <div class="text-center py-8 text-xs text-slate-500">Egzersizler yükleniyor...</div>
                 </div>
 
-                <!-- KARDİYO KARTI -->
-                <div id="cardioSection" class="hidden bg-cardbg border border-slate-800 p-4 rounded-2xl space-y-2 shadow-xl">
-                    <div class="flex items-center justify-between">
+                <!-- Kardiyo Kartı (Düzenlenebilir Dakika!) -->
+                <div id="cardioSection" class="hidden bg-cardbg border border-slate-800 p-4 rounded-2xl space-y-3 shadow-xl">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
-                            <div class="p-3 bg-amber-500/10 text-amber-500 rounded-xl border border-amber-500/20">
-                                <i class="fa-solid fa-person-biking text-xl"></i>
+                            <div class="p-2.5 bg-amber-500/10 text-amber-500 rounded-xl border border-amber-500/20">
+                                <i class="fa-solid fa-person-biking text-lg"></i>
                             </div>
                             <div>
-                                <h3 id="cardioTitle" class="text-xs font-bold text-white">20-25 Dk Kondisyon Bisikleti (Zone 2)</h3>
-                                <p id="cardioDesc" class="text-[10px] text-slate-400">Nabız: 110-125 BPM (Yağ oksidasyonu)</p>
+                                <h3 id="cardioTitle" class="text-xs font-bold text-white">Kondisyon Bisikleti (Zone 2)</h3>
+                                <p id="cardioDesc" class="text-[10px] text-slate-400">Nabız: 120-128 BPM</p>
                             </div>
                         </div>
-                        <label class="cursor-pointer">
-                            <input type="checkbox" id="cardioCheck" class="w-6 h-6 rounded-lg text-brand-500 bg-slate-900 border-slate-700 focus:ring-0 cursor-pointer">
-                        </label>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
+                                <input type="number" id="cardioMinutesInput" value="25" min="0" max="120" class="w-10 bg-transparent text-center text-xs font-bold text-amber-400 focus:outline-none">
+                                <span class="text-[10px] text-slate-400">dk</span>
+                            </div>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" id="cardioCheck" class="w-6 h-6 rounded-lg text-brand-500 bg-slate-900 border-slate-700 focus:ring-0 cursor-pointer">
+                            </label>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Kaydet Butonu -->
-                <div id="completeBtnContainer" class="hidden pt-1">
-                    <button onclick="completeAndSaveWorkout()" class="w-full py-3.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs flex justify-center items-center gap-2 shadow-lg shadow-brand-600/30 transition">
+                <!-- Seans Notu & Kaydet -->
+                <div id="completeBtnContainer" class="hidden space-y-3 pt-1">
+                    <input type="text" id="workoutNoteInput" placeholder="Kısa seans notu (ör: sağ diz rahat, bench 18kg iyiydi...)"
+                        class="w-full bg-cardbg border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none">
+
+                    <button type="button" onclick="completeAndSaveWorkout()" class="w-full py-3.5 bg-brand-600 hover:bg-brand-500 active:scale-[0.98] text-white font-bold rounded-xl text-xs flex justify-center items-center gap-2 shadow-lg shadow-brand-600/30 transition">
                         <i class="fa-solid fa-circle-check"></i> Antrenmanı Tamamla & Tabloya Kaydet
                     </button>
                 </div>
             </section>
 
-            <!-- VIEW 2: SUPPLEMENTS & DETOKS -->
-            <section id="view-supplements" class="app-view hidden space-y-4">
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl flex justify-between items-center">
-                    <div>
-                        <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-capsules text-brand-500"></i> Günlük Takviye & Detoks Protokolü
-                        </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5" id="suppDateDisplay">Bugün</p>
-                    </div>
-                    <button onclick="fetchTodaySupplementsFromSheets()" class="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-[10px] border border-slate-800 flex items-center gap-1">
-                        <i class="fa-solid fa-rotate text-brand-500"></i> Tablodan Oku
-                    </button>
-                </div>
-                <div class="space-y-3" id="supplementList"></div>
-            </section>
-
-            <!-- VIEW 3: HISTORY (ÇİFT AKORDİYONLU GEÇMİŞ) -->
+            <!-- ========================================== -->
+            <!-- VIEW 3: GEÇMİŞ (HISTORY)                   -->
+            <!-- ========================================== -->
             <section id="view-history" class="app-view hidden space-y-4">
                 <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl flex justify-between items-center">
                     <div>
                         <h2 class="text-sm font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-clock-rotate-left text-brand-500"></i> Geçmiş Loglar & Arşiv
                         </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Google E-Tablo kayıtları</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Google E-Tablo canlı kayıtları</p>
                     </div>
-                    <button onclick="fetchAllHistory()" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-xs border border-slate-700 flex items-center gap-1">
+                    <button type="button" onclick="fetchAllHistory(true)" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-xs border border-slate-700 flex items-center gap-1">
                         <i class="fa-solid fa-arrows-rotate text-brand-500 text-[10px]"></i> Yenile
                     </button>
                 </div>
 
-                <!-- 1. ANA BÖLÜM: ANTRENMAN GEÇMİŞİ & AĞIRLIKLAR AKORDİYONU -->
+                <!-- Antrenman Geçmişi -->
                 <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
                     <div onclick="toggleSection('workoutSection')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 transition border-b border-slate-800/50">
                         <div class="flex items-center gap-2.5">
@@ -234,19 +374,19 @@
                             </div>
                             <div>
                                 <h3 class="text-xs font-bold text-white">Antrenman Geçmişi & Ağırlıklar</h3>
-                                <p class="text-[10px] text-slate-400">Yapılan seanslar, kaldırılan kilolar ve bisiklet</p>
+                                <p class="text-[10px] text-slate-400">Seanslar, tonaj, kaldırılan kilolar ve bisiklet</p>
                             </div>
                         </div>
-                        <i id="icon-workoutSection" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
+                        <i id="icon-workoutSection" class="fa-solid fa-chevron-up text-slate-400 text-xs transition-transform"></i>
                     </div>
-                    <div id="body-workoutSection" class="hidden p-3 space-y-2.5 bg-slate-950/40">
+                    <div id="body-workoutSection" class="p-3 space-y-2.5 bg-slate-950/40">
                         <div id="workoutHistoryList" class="space-y-2">
                             <div class="text-center py-4 text-xs text-slate-500">Antrenman kayıtları yükleniyor...</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. ANA BÖLÜM: TAKVİYE & DETOKS GEÇMİŞİ AKORDİYONU -->
+                <!-- Takviye Geçmişi -->
                 <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
                     <div onclick="toggleSection('suppSection')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 transition border-b border-slate-800/50">
                         <div class="flex items-center gap-2.5">
@@ -254,8 +394,8 @@
                                 <i class="fa-solid fa-capsules"></i>
                             </div>
                             <div>
-                                <h3 class="text-xs font-bold text-white">Takviye & Detoks Geçmişi</h3>
-                                <p class="text-[10px] text-slate-400">Hangi gün ne alındı, ne unutuldu?</p>
+                                <h3 class="text-xs font-bold text-white">Takviye Geçmişi</h3>
+                                <p class="text-[10px] text-slate-400">Gün bazlı takviye kayıtları</p>
                             </div>
                         </div>
                         <i id="icon-suppSection" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
@@ -268,77 +408,67 @@
                 </div>
             </section>
 
-            <!-- VIEW 4: NUTRITION & WATER (YAZIO) -->
-            <section id="view-nutrition" class="app-view hidden space-y-4">
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-md flex justify-between items-center">
-                    <div class="flex items-center space-x-3">
-                        <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl text-xl">
-                            <i class="fa-solid fa-glass-water"></i>
-                        </div>
-                        <div>
-                            <div class="text-xs text-slate-400">Günlük Su Hedefi</div>
-                            <div class="text-base font-bold text-white"><span id="waterDisplay">0</span> / 3000 ml</div>
-                        </div>
+            <!-- ========================================== -->
+            <!-- VIEW 4: TAKVİYE (SADELEŞTİRİLMİŞ PROTOKOL) -->
+            <!-- ========================================== -->
+            <section id="view-supplements" class="app-view hidden space-y-4">
+                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl flex justify-between items-center">
+                    <div>
+                        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-capsules text-brand-500"></i> Güncel Takviye Rutini
+                        </h2>
+                        <p class="text-[11px] text-slate-400 mt-0.5"><span id="suppDateDisplay">Bugün</span> · <span id="suppProgressBadge" class="text-brand-400 font-semibold">0 / 6</span></p>
                     </div>
-                    <div class="flex gap-1.5">
-                        <button onclick="addWater(250)" class="px-2.5 py-1.5 bg-blue-600/20 text-blue-400 rounded-lg text-xs font-semibold border border-blue-500/30">+250ml</button>
-                        <button onclick="addWater(500)" class="px-2.5 py-1.5 bg-blue-600/20 text-blue-400 rounded-lg text-xs font-semibold border border-blue-500/30">+500ml</button>
-                    </div>
-                </div>
-
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-md space-y-3">
-                    <div class="flex justify-between items-center">
-                        <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="fa-solid fa-utensils text-amber-500"></i> Yazıo Makro Değerleri
-                        </h3>
-                        <span class="text-[10px] text-slate-400">Hedef: 2150 kcal</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                            <label class="text-slate-400 text-[11px]">Kalori (kcal):</label>
-                            <input type="number" id="macroCal" placeholder="2150" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
-                        </div>
-                        <div>
-                            <label class="text-slate-400 text-[11px]">Protein (g):</label>
-                            <input type="number" id="macroProt" placeholder="170" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
-                        </div>
-                        <div>
-                            <label class="text-slate-400 text-[11px]">Karb (g):</label>
-                            <input type="number" id="macroCarb" placeholder="160" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
-                        </div>
-                        <div>
-                            <label class="text-slate-400 text-[11px]">Yağ (g):</label>
-                            <input type="number" id="macroFat" placeholder="70" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
-                        </div>
-                    </div>
-                    <button onclick="saveDailyNutrition()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition">
-                        Yazıo Verilerini Tabloya Kaydet
+                    <button type="button" onclick="fetchTodaySupplementsFromSheets()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-[10px] border border-slate-800 flex items-center gap-1">
+                        <i class="fa-solid fa-rotate text-brand-500"></i> Oku
                     </button>
                 </div>
+                <div class="space-y-2.5" id="supplementList"></div>
             </section>
 
-            <!-- VIEW 5: METRICS & GRAPHS -->
+            <!-- ========================================== -->
+            <!-- VIEW 5: ÖLÇÜMLER & GÜÇ İLERLEMESİ          -->
+            <!-- ========================================== -->
             <section id="view-metrics" class="app-view hidden space-y-4">
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3">
+
+                <!-- Hareket Bazlı Güç İlerleme Grafiği -->
+                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3 shadow-md">
+                    <div class="flex justify-between items-center gap-2">
+                        <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-trend-up text-brand-500"></i> Hareket Güç Gelişimi
+                        </h3>
+                        <select id="exerciseChartSelect" onchange="renderExerciseProgressChart()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[175px] focus:outline-none focus:border-brand-500">
+                            <option value="">Yükleniyor...</option>
+                        </select>
+                    </div>
+                    <div class="relative h-44">
+                        <canvas id="exerciseProgressChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Kilo & Bel Değişimi Grafiği -->
+                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3 shadow-md">
                     <h3 class="text-xs font-bold text-slate-200 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-line text-brand-500"></i> Kilo & Bel Değişimi
+                        <i class="fa-solid fa-chart-line text-accent"></i> Kilo & Bel Değişimi
                     </h3>
-                    <div class="h-48">
+                    <div class="relative h-44">
                         <canvas id="metricsChart"></canvas>
                     </div>
                 </div>
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3">
+
+                <!-- Yeni Vücut Ölçümü Ekle -->
+                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3 shadow-md">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-ruler-combined text-accent"></i> Yeni Ölçüm Ekle
+                        <i class="fa-solid fa-ruler-combined text-brand-400"></i> Sabah Ölçümü Ekle
                     </h3>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div>
                             <label class="text-slate-400 text-[11px]">Kilo (kg):</label>
-                            <input type="number" step="0.1" id="mWeight" placeholder="110.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            <input type="number" step="0.1" id="mWeight" placeholder="108.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
                         </div>
                         <div>
                             <label class="text-slate-400 text-[11px]">Bel (cm):</label>
-                            <input type="number" step="0.5" id="mWaist" placeholder="108.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            <input type="number" step="0.5" id="mWaist" placeholder="106.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
                         </div>
                         <div>
                             <label class="text-slate-400 text-[11px]">Göğüs (cm):</label>
@@ -346,101 +476,246 @@
                         </div>
                         <div>
                             <label class="text-slate-400 text-[11px]">Kol (cm):</label>
-                            <input type="number" step="0.5" id="mArm" placeholder="38.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            <input type="number" step="0.5" id="mArm" placeholder="38.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
                         </div>
                     </div>
-                    <button onclick="saveBodyMetric()" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition">
+                    <button type="button" onclick="saveBodyMetric()" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition">
                         Ölçümü Tabloya Kaydet
                     </button>
+                </div>
+
+                <!-- Katlanabilir Yazio / Makro & Su Kaydı -->
+                <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden shadow-md">
+                    <div onclick="toggleSection('macroSection')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-utensils text-amber-400 text-xs"></i>
+                            <span class="text-xs font-bold text-slate-200">Günlük Makro & Su Kaydı (Opsiyonel)</span>
+                        </div>
+                        <i id="icon-macroSection" class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                    </div>
+                    <div id="body-macroSection" class="hidden p-3.5 pt-0 space-y-3 border-t border-slate-800/60">
+                        <div class="grid grid-cols-2 gap-2 text-xs pt-3">
+                            <div>
+                                <label class="text-slate-400 text-[11px]">Kalori (kcal):</label>
+                                <input type="number" id="macroCal" placeholder="2150" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 text-[11px]">Protein (g):</label>
+                                <input type="number" id="macroProt" placeholder="160" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 text-[11px]">Karb (g):</label>
+                                <input type="number" id="macroCarb" placeholder="160" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 text-[11px]">Yağ (g):</label>
+                                <input type="number" id="macroFat" placeholder="70" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-white text-xs mt-0.5">
+                            </div>
+                        </div>
+                        <button type="button" onclick="saveDailyNutrition()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition">
+                            Makro & Suyu Tabloya Kaydet
+                        </button>
+                    </div>
                 </div>
             </section>
 
         </main>
 
-        <!-- Bottom Navigation Bar (5 Buton) -->
+        <!-- Bottom Navigation Bar (5 Temiz Sekme) -->
         <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 z-40 px-2 py-2">
             <div class="max-w-md mx-auto grid grid-cols-5 text-center text-xs">
-                <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn active flex flex-col items-center gap-1 text-brand-500">
+                <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active flex flex-col items-center gap-1 text-brand-500">
+                    <i class="fa-solid fa-house text-base"></i>
+                    <span class="text-[9px] font-semibold">Özet</span>
+                </button>
+                <button type="button" onclick="switchTab('workout')" id="nav-workout" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
                     <i class="fa-solid fa-dumbbell text-base"></i>
-                    <span class="text-[9px]">Antrenman</span>
+                    <span class="text-[9px] font-semibold">Antrenman</span>
                 </button>
-                <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+                <button type="button" onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
                     <i class="fa-solid fa-clock-rotate-left text-base"></i>
-                    <span class="text-[9px]">Geçmiş</span>
+                    <span class="text-[9px] font-semibold">Geçmiş</span>
                 </button>
-                <button onclick="switchTab('supplements')" id="nav-supplements" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+                <button type="button" onclick="switchTab('supplements')" id="nav-supplements" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
                     <i class="fa-solid fa-capsules text-base"></i>
-                    <span class="text-[9px]">Takviye</span>
+                    <span class="text-[9px] font-semibold">Takviye</span>
                 </button>
-                <button onclick="switchTab('nutrition')" id="nav-nutrition" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
-                    <i class="fa-solid fa-utensils text-base"></i>
-                    <span class="text-[9px]">Beslenme</span>
-                </button>
-                <button onclick="switchTab('metrics')" id="nav-metrics" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+                <button type="button" onclick="switchTab('metrics')" id="nav-metrics" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
                     <i class="fa-solid fa-chart-line text-base"></i>
-                    <span class="text-[9px]">Ölçümler</span>
+                    <span class="text-[9px] font-semibold">Ölçümler</span>
                 </button>
             </div>
         </nav>
     </div>
 
-    <!-- Application Script -->
     <script>
+        // ==========================================
+        // SABİTLER & YAPILANDIRMA
+        // ==========================================
         const APP_PIN = "1903";
         const API_URL = "https://script.google.com/macros/s/AKfycbyb-VkwvpK6OIM5-u6WyZzuiZL_NVHLhH4_paCD3_ohFtilzzea17mazF6eUfk_aLY84g/exec";
+        const PROGRAM_START_DATE = "2026-10-19"; // Pazartesi (1. Hafta Başlangıcı)
+        const WEEKLY_TARGET_SESSIONS = 4;
+        const WATER_GOAL_ML = 2500;
 
-        const MASTER_SUPPLEMENTS = [
-            { id: "d3k2", name: "Vitamin D3 + K2", dose: "2000-4000 IU", time: "12:30 (Öğle Yemeği)", reason: "Testosteron & immünite (Yağlı öğünle emilim)" },
-            { id: "omega", name: "Omega-3 (EPA + DHA)", dose: "1500-2000 mg", time: "12:30 (Öğle Yemeği)", reason: "Damar esnekliği & kas toparlanması" },
-            { id: "green_detox", name: "Green Detoks", dose: "1 Bardak / Porsiyon", time: "13:00 (Öğle)", reason: "Hücresel arınma, klorofil & alkali sindirim desteği" },
-            { id: "red_detox", name: "Red Detoks", dose: "1 Bardak / Porsiyon", time: "16:30 (İkindi)", reason: "Nitrik oksit (NO) artışı, damar genişlemesi & antrenman öncesi enerji" },
-            { id: "bcaa", name: "BCAA", dose: "1 Ölçek (5-10g)", time: "20:15 (Antrenman İçi)", reason: "500 ml suya karıştırılır; yorgunluk ve kas hasarını azaltır" },
-            { id: "post_shake", name: "Whey + Kreatin (5g) + Glutamin (5g)", dose: "1 Shaker", time: "21:30 (Antrenman Sonu)", reason: "Gece kas protein sentezi (mTOR) & hücresel dolum" },
-            { id: "mag", name: "Magnezyum Bisglisinat", dose: "250-350 mg", time: "22:45 (Yatmadan 45 Dk)", reason: "Sempatik sistemi yatıştırma, HRV koruma & Derin Uyku" }
-        ];
-
-        const DEFAULT_WEIGHTS = {
-            "Dumbbell Bench Press": 20,
-            "One-Arm Dumbbell Row": 20,
-            "Seated Dumbbell Press": 16,
-            "Band Lat Pulldown": 0,
-            "Dumbbell Lateral Raise": 8,
-            "DB Bicep Curl + Overhead Tricep Ext": 12,
-            "Goblet Squat": 24,
-            "Dumbbell Romanian Deadlift (RDL)": 24,
-            "Dumbbell Step-Up / Split Squat": 14,
-            "Standing Dumbbell Calf Raise": 18,
-            "Plank veya Sehpada Crunch / Leg Raise": 0,
-            "Incline Dumbbell Press": 18,
-            "Chest-Supported Dumbbell Row": 18,
-            "Dumbbell Arnold Press veya Lateral Raise": 14,
-            "Band Face Pull": 0,
-            "Dumbbell Hammer Curl": 12,
-            "Bench Dips veya Lying DB Skullcrusher": 14,
-            "Sumo Squat (Geniş Duruş Ağır DB)": 26,
-            "Dumbbell Hip Thrust (Sırt Sehpada)": 24,
-            "Lying Banded Leg Curl": 0,
-            "Oturarak DB Calf Raise": 18,
-            "Deadbug / Ab Rollout / Leg Raise": 0
+        // Optimum V3 Gün Tanımları
+        const DAY_META = {
+            "Pazartesi": { isRest: true,  title: "Tam Dinlenme Günü", desc: "Hafta sonu sonrası kas ve sinir sistemi onarımı." },
+            "Salı":      { isRest: false, title: "Üst Vücut A (Salı)", desc: "Göğüs, sırt, omuz ve kol süpersetleri + Zone 2 bisiklet." },
+            "Çarşamba":  { isRest: true,  title: "Tam Dinlenme Günü", desc: "Aktif toparlanma, yürüyüş ve su dengesi." },
+            "Perşembe":  { isRest: false, title: "Alt Vücut A + Ek Kol", desc: "Diz korumalı bacak, RDL, Swing ve ek kol süperseti." },
+            "Cuma":      { isRest: true,  title: "Tam Dinlenme Günü", desc: "Hafta sonu seansları öncesi tazeleme günü." },
+            "Cumartesi": { isRest: false, title: "Üst Vücut B (Cumartesi)", desc: "Üst göğüs, destekli sırt, arka omuz ve Hammer Curl." },
+            "Pazar":     { isRest: false, title: "Alt Vücut B (Pazar)", desc: "Sumo Box Squat, arka zincir, baldır ve core." }
         };
 
+        // Güncel Sadeleştirilmiş Takviye Listesi
+        const MASTER_SUPPLEMENTS = [
+            { id: "ester_c", name: "Ester-C (500 mg)", dose: "1 Kapsül", time: "11:30 (İş Yeri — Hafta İçi)", reason: "Sigara oksidatif stres koruması & tendon kolajen sentezi" },
+            { id: "d3k2", name: "Vitamin D3 + K2", dose: "1 Damla/Kapsül", time: "12:30 (Öğle Yemeği)", reason: "Kış dönemi bağışıklık, hormon ve kemik desteği" },
+            { id: "omega", name: "Omega-3 (EPA + DHA)", dose: "1 Kapsül", time: "12:30 (Öğle Yemeği)", reason: "Damar esnekliği, eklem ve toparlanma desteği" },
+            { id: "creatine", name: "Kreatin Monohidrat", dose: "5 g", time: "Antrenman Sonu / Günlük", reason: "Güç artışı ve kas içi enerji dolumu" },
+            { id: "bahs_shake", name: "BAHS Yüksek Öğün (Yarım Ölçek)", dose: "~20 g Protein", time: "Antrenman Sonu (Etsiz Akşamlar)", reason: "Ekonomik protein ve vitamin-mineral tamamlayıcı" },
+            { id: "mag", name: "Magnezyum (Extramag)", dose: "1 Tablet (200 mg)", time: "22:45 (Yatmadan 45 Dk)", reason: "Derin uyku ve kas gevşemesi" }
+        ];
+
+        // Çevrimdışı / İlk Açılış Yedek Programı (Optimum V3 — Güncel 13 Aralık Ağırlıkları)
+        const FALLBACK_PROGRAM = [
+            { Gun: "Salı", Sira: 1, Superset_Grup: "SS1", Egzersiz_Adi: "Dumbbell Bench Press", Hedef_Kas: "Göğüs, Ön Omuz, Arka Kol", Postur_Etkisi: "Göğüs hacim artışı & itiş gücü", Hedef_Set: 4, Hedef_Tekrar: "10-12", Varsayilan_Kg: 18 },
+            { Gun: "Salı", Sira: 2, Superset_Grup: "SS1", Egzersiz_Adi: "One-Arm Dumbbell Row", Hedef_Kas: "Sırt (Kanat & Orta Sırt)", Postur_Etkisi: "Sırt kalınlığı & skapular kontrol", Hedef_Set: 4, Hedef_Tekrar: "10-12", Varsayilan_Kg: 18 },
+            { Gun: "Salı", Sira: 3, Superset_Grup: "SS2", Egzersiz_Adi: "Seated Dumbbell Press", Hedef_Kas: "Omuz (Ön/Yan), Arka Kol", Postur_Etkisi: "Baş üstü itiş & duruş", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 11.5 },
+            { Gun: "Salı", Sira: 4, Superset_Grup: "SS2", Egzersiz_Adi: "Band Lat Pulldown", Hedef_Kas: "Sırt Genişliği (Kanatlar)", Postur_Etkisi: "Kapı üstü çekiş açısı", Hedef_Set: 3, Hedef_Tekrar: "12-15", Varsayilan_Kg: 0 },
+            { Gun: "Salı", Sira: 5, Superset_Grup: "A", Egzersiz_Adi: "Dumbbell Lateral Raise (75° Trapezsiz)", Hedef_Kas: "Yan Omuz", Postur_Etkisi: "Omuz genişliği & V-form", Hedef_Set: 3, Hedef_Tekrar: "12-15", Varsayilan_Kg: 9 },
+            { Gun: "Salı", Sira: 6, Superset_Grup: "SS3", Egzersiz_Adi: "Rotasyonlu DB Bicep Curl", Hedef_Kas: "Ön Kol (Biceps)", Postur_Etkisi: "Supinasyonlu tam kasılma", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 11.5 },
+            { Gun: "Salı", Sira: 7, Superset_Grup: "SS3", Egzersiz_Adi: "Kapı Üstü Band Tricep Pushdown", Hedef_Kas: "Arka Kol (Triceps)", Postur_Etkisi: "Plaka değiştirmeden kol süperseti", Hedef_Set: 3, Hedef_Tekrar: "15-17", Varsayilan_Kg: 0 },
+            { Gun: "Salı", Sira: 8, Superset_Grup: "KARDİYO", Egzersiz_Adi: "Kondisyon Bisikleti (Zone 2)", Hedef_Kas: "Kardiyovasküler & Yağ Yakımı", Postur_Etkisi: "120-128 BPM sabit tempo", Hedef_Set: 1, Hedef_Tekrar: "25-30 Dk", Varsayilan_Kg: 0 },
+            { Gun: "Perşembe", Sira: 1, Superset_Grup: "ISINMA", Egzersiz_Adi: "Duvar Oturuşu (Wall Sit - 60° İzometrik)", Hedef_Kas: "Ön Bacak & Patellar Tendon", Postur_Etkisi: "Sağ diz kirişi ağrı kesici ısınma", Hedef_Set: 3, Hedef_Tekrar: "35-40 sn", Varsayilan_Kg: 0 },
+            { Gun: "Perşembe", Sira: 2, Superset_Grup: "A", Egzersiz_Adi: "Goblet Box Squat (3-3 Tempo HSR, 90sn)", Hedef_Kas: "Ön Bacak, Kalça, Karın", Postur_Etkisi: "3sn yavaş iniş-kalkış tendon onarımı", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 13.5 },
+            { Gun: "Perşembe", Sira: 3, Superset_Grup: "SS1", Egzersiz_Adi: "Dumbbell Romanian Deadlift (RDL)", Hedef_Kas: "Arka Bacak, Kalça, Bel", Postur_Etkisi: "Kalça menteşesi & arka zincir", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 32 },
+            { Gun: "Perşembe", Sira: 4, Superset_Grup: "SS1", Egzersiz_Adi: "İki Elle Dumbbell Swing (Dambıl Savurma)", Hedef_Kas: "Arka Bacak, Kalça, Core", Postur_Etkisi: "Patlayıcı kalça açılımı", Hedef_Set: 3, Hedef_Tekrar: "15", Varsayilan_Kg: 13.5 },
+            { Gun: "Perşembe", Sira: 5, Superset_Grup: "SS2", Egzersiz_Adi: "Tek Ayak Standing DB Calf Raise (1sn Esnet)", Hedef_Kas: "Baldır", Postur_Etkisi: "Alt noktada 1sn esnetme", Hedef_Set: 3, Hedef_Tekrar: "15-20", Varsayilan_Kg: 16 },
+            { Gun: "Perşembe", Sira: 6, Superset_Grup: "SS2", Egzersiz_Adi: "Seated Bench Knee Tuck (Sehpada Diz Çekme)", Hedef_Kas: "Alt Karın & Core", Postur_Etkisi: "Bel çevresi sıkılaşma", Hedef_Set: 3, Hedef_Tekrar: "15-20", Varsayilan_Kg: 0 },
+            { Gun: "Perşembe", Sira: 7, Superset_Grup: "SS3", Egzersiz_Adi: "Incline Dumbbell Curl (Uzamış Boy)", Hedef_Kas: "Ön Kol (Biceps Uzun Baş)", Postur_Etkisi: "45° sehpada maksimum gerilim", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 11.5 },
+            { Gun: "Perşembe", Sira: 8, Superset_Grup: "SS3", Egzersiz_Adi: "Overhead Band Tricep Extension (Sırt Kapıya)", Hedef_Kas: "Arka Kol (Uzun Baş)", Postur_Etkisi: "Baş üstü uzamış boy hipertrofi", Hedef_Set: 3, Hedef_Tekrar: "12-15", Varsayilan_Kg: 0 },
+            { Gun: "Perşembe", Sira: 9, Superset_Grup: "KARDİYO", Egzersiz_Adi: "Kondisyon Bisikleti (Zone 2)", Hedef_Kas: "Bacak Toparlanması", Postur_Etkisi: "Düşük direnç, yüksek kadans", Hedef_Set: 1, Hedef_Tekrar: "25-30 Dk", Varsayilan_Kg: 0 },
+            { Gun: "Cumartesi", Sira: 1, Superset_Grup: "SS1", Egzersiz_Adi: "Incline Dumbbell Press (30° Eğim)", Hedef_Kas: "Üst Göğüs, Ön Omuz", Postur_Etkisi: "Üst göğüs hacim & omuz güvenliği", Hedef_Set: 4, Hedef_Tekrar: "10-12", Varsayilan_Kg: 16 },
+            { Gun: "Cumartesi", Sira: 2, Superset_Grup: "SS1", Egzersiz_Adi: "Chest-Supported Dumbbell Row", Hedef_Kas: "Orta Sırt, Arka Omuz", Postur_Etkisi: "Masa başı kamburluk önleme", Hedef_Set: 4, Hedef_Tekrar: "12-15", Varsayilan_Kg: 18 },
+            { Gun: "Cumartesi", Sira: 3, Superset_Grup: "SS2", Egzersiz_Adi: "Dumbbell Lateral Raise (75° Trapezsiz)", Hedef_Kas: "Yan Omuz", Postur_Etkisi: "Haftalık 6 direkt set yan omuz", Hedef_Set: 3, Hedef_Tekrar: "12-15", Varsayilan_Kg: 9 },
+            { Gun: "Cumartesi", Sira: 4, Superset_Grup: "SS2", Egzersiz_Adi: "Band Face Pull (Çene Hizası)", Hedef_Kas: "Arka Omuz & Postür", Postur_Etkisi: "Omuzlar aşağıda izolasyon", Hedef_Set: 3, Hedef_Tekrar: "12-15", Varsayilan_Kg: 0 },
+            { Gun: "Cumartesi", Sira: 5, Superset_Grup: "SS3", Egzersiz_Adi: "Dumbbell Hammer Curl", Hedef_Kas: "Ön Kol (Brachialis)", Postur_Etkisi: "Kol dış hat kalınlığı", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 13.5 },
+            { Gun: "Cumartesi", Sira: 6, Superset_Grup: "SS3", Egzersiz_Adi: "Sehpada Tricep Dips", Hedef_Kas: "Arka Kol, Alt Göğüs", Postur_Etkisi: "Vücut ağırlığı itiş gücü", Hedef_Set: 3, Hedef_Tekrar: "12-15", Varsayilan_Kg: 0 },
+            { Gun: "Cumartesi", Sira: 7, Superset_Grup: "KARDİYO", Egzersiz_Adi: "Kondisyon Bisikleti (Zone 2)", Hedef_Kas: "Kardiyovasküler", Postur_Etkisi: "120-128 BPM", Hedef_Set: 1, Hedef_Tekrar: "25-30 Dk", Varsayilan_Kg: 0 },
+            { Gun: "Pazar", Sira: 1, Superset_Grup: "ISINMA", Egzersiz_Adi: "Duvar Oturuşu (Wall Sit - 60° İzometrik)", Hedef_Kas: "Ön Bacak & Patellar Tendon", Postur_Etkisi: "Sağ diz kirişi ısınma", Hedef_Set: 3, Hedef_Tekrar: "35-40 sn", Varsayilan_Kg: 0 },
+            { Gun: "Pazar", Sira: 2, Superset_Grup: "A", Egzersiz_Adi: "Sumo Box Squat (Minderli, 3-3 Tempo HSR, 90sn)", Hedef_Kas: "İç/Ön Bacak, Kalça", Postur_Etkisi: "3sn yavaş iniş-kalkış", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 13.5 },
+            { Gun: "Pazar", Sira: 3, Superset_Grup: "SS1", Egzersiz_Adi: "B-Stance (Kademeli Ayak) Dumbbell RDL", Hedef_Kas: "Kalça, Arka Bacak", Postur_Etkisi: "Tek bacak baskın denge", Hedef_Set: 3, Hedef_Tekrar: "10-12", Varsayilan_Kg: 13.5 },
+            { Gun: "Pazar", Sira: 4, Superset_Grup: "SS1", Egzersiz_Adi: "İki Elle Dumbbell Swing (Dambıl Savurma)", Hedef_Kas: "Arka Bacak, Kalça, Core", Postur_Etkisi: "Patlayıcı kalça açılımı", Hedef_Set: 3, Hedef_Tekrar: "15", Varsayilan_Kg: 13 },
+            { Gun: "Pazar", Sira: 5, Superset_Grup: "SS2", Egzersiz_Adi: "Tek Ayak Standing DB Calf Raise (1sn Esnet)", Hedef_Kas: "Baldır", Postur_Etkisi: "Alt noktada 1sn esnetme", Hedef_Set: 3, Hedef_Tekrar: "15-20", Varsayilan_Kg: 16 },
+            { Gun: "Pazar", Sira: 6, Superset_Grup: "SS2", Egzersiz_Adi: "Seated Bench Knee Tuck (Sehpada Diz Çekme)", Hedef_Kas: "Tüm Karın & Alt Karın", Postur_Etkisi: "Omurga stabilizasyonu", Hedef_Set: 3, Hedef_Tekrar: "15-20", Varsayilan_Kg: 0 },
+            { Gun: "Pazar", Sira: 7, Superset_Grup: "KARDİYO", Egzersiz_Adi: "Kondisyon Bisikleti (Zone 2)", Hedef_Kas: "Toparlanma & Yağ Yakımı", Postur_Etkisi: "120-128 BPM", Hedef_Set: 1, Hedef_Tekrar: "25-30 Dk", Varsayilan_Kg: 0 }
+        ];
+
+        // ==========================================
+        // GÜVENLİ LOCALSTORAGE & YARDIMCILAR
+        // ==========================================
+        function lsGet(key, fallback) {
+            try {
+                const v = localStorage.getItem(key);
+                return v !== null ? v : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+        function lsSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+        function lsRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+        function lsGetJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        // Türkçe virgüllü sayıları ("13,5" -> 13.5) hatasız çevirir
+        function parseTrFloat(val) {
+            if (val === null || val === undefined || val === '') return NaN;
+            if (typeof val === 'number') return val;
+            const cleaned = String(val).trim().replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        function formatTrNum(num, maxDecimals = 0) {
+            if (isNaN(num) || !isFinite(num)) return "0";
+            return num.toLocaleString('tr-TR', { maximumFractionDigits: maxDecimals });
+        }
+
+        function getTodayKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getTodayName() {
+            const days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+            return days[new Date().getDay()];
+        }
+
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toastBox');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastText');
+            if (!box || !icon || !text) return;
+
+            text.innerText = message;
+            box.className = "fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md toast-show";
+            if (type === 'error') {
+                box.classList.add('bg-rose-950/95', 'border-rose-700', 'text-rose-200');
+                icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base";
+            } else if (type === 'info') {
+                box.classList.add('bg-slate-900/95', 'border-slate-700', 'text-slate-100');
+                icon.className = "fa-solid fa-circle-info text-blue-400 text-base";
+            } else {
+                box.classList.add('bg-emerald-950/95', 'border-emerald-700', 'text-emerald-100');
+                icon.className = "fa-solid fa-circle-check text-brand-400 text-base";
+            }
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ==========================================
+        // UYGULAMA DURUMU (STATE)
+        // ==========================================
         let state = {
-            activeDay: "Pazartesi",
+            activeDay: getTodayName(),
             programData: [],
-            metrics: JSON.parse(localStorage.getItem('fitpro_metrics')) || [{ date: 'Başlangıç', weight: 110, waist: 108 }],
+            historyLogs: [],
+            lastExerciseMap: {},
+            metrics: lsGetJSON('fitpro_metrics', [{ date: 'Başlangıç', weight: 110, waist: 108 }]),
             water: 0
         };
 
         let timerInterval = null;
-        let chartInstance = null;
+        let timerTotalSec = 60;
+        let dashChartInstance = null;
+        let metricsChartInstance = null;
+        let exChartInstance = null;
 
-        // --- AUTH & INITIALIZATION ---
+        // ==========================================
+        // GİRİŞ & BAŞLATMA
+        // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
-            const isAuth = localStorage.getItem('fitpro_authenticated');
-            if (isAuth === 'true') {
+            if (lsGet('fitpro_authenticated', 'false') === 'true') {
                 unlockApp();
             }
-
             const pinInputEl = document.getElementById('pinInput');
             if (pinInputEl) {
                 pinInputEl.addEventListener('keyup', (e) => {
@@ -458,9 +733,7 @@
 
             if (entered === APP_PIN) {
                 if (errEl) errEl.classList.add('hidden');
-                if (rememberMe) {
-                    localStorage.setItem('fitpro_authenticated', 'true');
-                }
+                if (rememberMe) lsSet('fitpro_authenticated', 'true');
                 unlockApp();
             } else {
                 if (errEl) errEl.classList.remove('hidden');
@@ -477,16 +750,11 @@
             const main = document.getElementById('mainApp');
             if (overlay) overlay.style.display = 'none';
             if (main) main.classList.remove('hidden');
-
-            try {
-                initApp();
-            } catch(e) {
-                console.error("InitApp hatası:", e);
-            }
+            initApp();
         }
 
         function lockApp() {
-            localStorage.removeItem('fitpro_authenticated');
+            lsRemove('fitpro_authenticated');
             const main = document.getElementById('mainApp');
             const overlay = document.getElementById('authOverlay');
             if (main) main.classList.add('hidden');
@@ -500,35 +768,77 @@
             if (errBox) errBox.classList.add('hidden');
         }
 
-        function getTodayKey() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function initApp() {
+        async function initApp() {
             initDay();
             initWaterForToday();
-            fetchProgramFromSheets();
             renderSupplements();
-            fetchTodaySupplementsFromSheets();
+            renderDashboardHero();
+
+            await Promise.all([
+                fetchProgramFromSheets(),
+                fetchHistoryAndBuildDashboard(),
+                fetchTodaySupplementsFromSheets()
+            ]);
+
+            renderExercises();
             processSyncQueue();
         }
 
         function initDay() {
-            const days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-            const todayIdx = new Date().getDay();
-            state.activeDay = days[todayIdx];
+            const today = getTodayName();
+            state.activeDay = today;
             const badge = document.getElementById('currentDayBadge');
             const sel = document.getElementById('programSelector');
-            if (badge) badge.innerText = state.activeDay;
-            if (sel) sel.value = state.activeDay;
+            if (badge) badge.innerText = today;
+            if (sel) sel.value = today;
 
             const now = new Date();
+            const fullDateStr = `${now.getDate()} ${now.toLocaleString('tr-TR', { month: 'long', weekday: 'long' })}`;
             const suppDate = document.getElementById('suppDateDisplay');
-            if (suppDate) suppDate.innerText = `${now.getDate()} ${now.toLocaleString('tr-TR', { month: 'long', weekday: 'long' })}`;
+            const dashDate = document.getElementById('dashTodayDate');
+            if (suppDate) suppDate.innerText = fullDateStr;
+            if (dashDate) dashDate.innerText = fullDateStr;
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('text-brand-500');
+                el.classList.add('text-slate-400');
+            });
+
+            const targetView = document.getElementById(`view-${tabId}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-brand-500');
+            }
+
+            if (tabId === 'dashboard') {
+                renderDashboardStats();
+            } else if (tabId === 'metrics') {
+                renderMetricsChart();
+                populateExerciseDropdown();
+                renderExerciseProgressChart();
+            } else if (tabId === 'history') {
+                fetchAllHistory(false);
+            } else if (tabId === 'supplements') {
+                fetchTodaySupplementsFromSheets();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToTodayWorkout() {
+            const today = getTodayName();
+            state.activeDay = today;
+            const sel = document.getElementById('programSelector');
+            const badge = document.getElementById('currentDayBadge');
+            if (sel) sel.value = today;
+            if (badge) badge.innerText = today;
+            renderExercises();
+            switchTab('workout');
         }
 
         function changeActiveProgram(val) {
@@ -542,107 +852,440 @@
             renderExercises();
         }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.nav-btn').forEach(el => {
-                el.classList.remove('text-brand-500');
-                el.classList.add('text-slate-400');
-            });
-            const targetView = document.getElementById(`view-${tabId}`);
-            if (targetView) targetView.classList.remove('hidden');
-
-            const activeBtn = document.getElementById(`nav-${tabId}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-slate-400');
-                activeBtn.classList.add('text-brand-500');
-            }
-            if (tabId === 'metrics') renderChartSafely();
-            if (tabId === 'history') fetchAllHistory();
-            if (tabId === 'supplements') fetchTodaySupplementsFromSheets();
-        }
-
+        // ==========================================
+        // VERİ ÇEKME (PROGRAM & GEÇMİŞ)
+        // ==========================================
         async function fetchProgramFromSheets() {
             const statusEl = document.getElementById('syncStatus');
-            if (statusEl) statusEl.innerText = "⏳ Veriler alınıyor...";
+            if (statusEl) statusEl.innerText = "⏳ Eşitleniyor...";
             try {
                 const res = await fetch(`${API_URL}?action=getProgram&nocache=${Date.now()}`);
                 const json = await res.json();
-                if (json.status === "success" && json.data.length > 0) {
+                if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
                     state.programData = json.data.map(row => {
-                        let cleanObj = {};
+                        const cleanObj = {};
                         for (let k in row) cleanObj[k.trim()] = row[k];
                         return cleanObj;
                     });
-                    localStorage.setItem('fitpro_cached_prog', JSON.stringify(state.programData));
+                    lsSet('fitpro_cached_prog', JSON.stringify(state.programData));
                     if (statusEl) statusEl.innerText = "● Tablo Güncel";
+                    return;
                 }
             } catch (err) {
-                console.warn("Sheets fetch failed, using cache:", err);
-                state.programData = JSON.parse(localStorage.getItem('fitpro_cached_prog')) || [];
-                if (statusEl) statusEl.innerText = "⚠️ Çevrimdışı (Önbellek)";
+                console.warn("Program fetch fallback:", err);
             }
-            renderExercises();
+            const cached = lsGetJSON('fitpro_cached_prog', null);
+            state.programData = (cached && cached.length > 0) ? cached : FALLBACK_PROGRAM;
+            if (statusEl) statusEl.innerText = cached ? "● Önbellek Aktif" : "● Yerel Program";
         }
 
+        async function fetchHistoryAndBuildDashboard() {
+            try {
+                const res = await fetch(`${API_URL}?action=getHistory&nocache=${Date.now()}`);
+                const json = await res.json();
+                if (json.status === "success" && Array.isArray(json.data)) {
+                    state.historyLogs = json.data;
+                    lsSet('fitpro_cached_history', JSON.stringify(state.historyLogs));
+                }
+            } catch (err) {
+                console.warn("History fetch fallback:", err);
+                state.historyLogs = lsGetJSON('fitpro_cached_history', []);
+            }
+
+            buildLastExerciseMap();
+            renderDashboardStats();
+            if (state.historyLogs.length > 0) {
+                renderWorkoutHistory(state.historyLogs);
+            }
+        }
+
+        // Her egzersiz için en son yapılan ağırlık ve tekrarları çıkar
+        function buildLastExerciseMap() {
+            const map = {};
+            state.historyLogs.forEach(row => {
+                const done = String(row.Tamamlandi || '').trim().toUpperCase() === 'EVET';
+                if (!done) return;
+                const ex = String(row.Egzersiz_Adi || '').trim();
+                if (!ex) return;
+                const dStr = String(row.Tarih || '').split('T')[0];
+                const kg = parseTrFloat(row.Kilo_kg);
+                const reps = parseInt(row.Tekrar) || 0;
+                const setNo = parseInt(row.Set_No) || 1;
+
+                if (!map[ex] || dStr > map[ex].date) {
+                    map[ex] = { date: dStr, sets: {} };
+                }
+                if (dStr === map[ex].date) {
+                    map[ex].sets[setNo] = {
+                        setNo: setNo,
+                        kg: isNaN(kg) ? 0 : kg,
+                        reps: reps
+                    };
+                }
+            });
+
+            // Son seans özetlerini hesapla
+            const finalMap = {};
+            for (const ex in map) {
+                const sorted = Object.values(map[ex].sets).sort((a, b) => a.setNo - b.setNo);
+                const lastValidKg = sorted.reduce((acc, s) => s.kg > 0 ? s.kg : acc, 0);
+                const repsList = sorted.map(s => s.reps).join('-');
+                const dateParts = map[ex].date.split('-');
+                const shortDate = dateParts.length === 3 ? `${dateParts[2]}.${dateParts[1]}` : map[ex].date;
+                finalMap[ex] = {
+                    date: map[ex].date,
+                    shortDate: shortDate,
+                    lastKg: lastValidKg,
+                    repsText: repsList,
+                    summary: lastValidKg > 0
+                        ? `Son (${shortDate}): ${formatTrNum(lastValidKg, 1)}kg × ${repsList}`
+                        : `Son (${shortDate}): ${repsList}`
+                };
+            }
+            state.lastExerciseMap = finalMap;
+        }
+
+        // ==========================================
+        // DASHBOARD RENDER (ÖZET EKRANI)
+        // ==========================================
+        function renderDashboardHero() {
+            const today = getTodayName();
+            const todayKey = getTodayKey();
+            const meta = DAY_META[today] || { isRest: true, title: today, desc: "" };
+            const badge = document.getElementById('dashDayTypeBadge');
+            const title = document.getElementById('dashHeroTitle');
+            const sub = document.getElementById('dashHeroSubtitle');
+            const iconBox = document.getElementById('dashHeroIcon');
+            const btn = document.getElementById('dashStartBtn');
+            const btnText = document.getElementById('dashStartBtnText');
+
+            const todayRows = state.historyLogs.filter(r =>
+                String(r.Tamamlandi || '').trim().toUpperCase() === 'EVET' &&
+                String(r.Tarih || '').split('T')[0] === todayKey
+            );
+
+            if (todayRows.length > 0) {
+                const progs = [];
+                let todayTonnage = 0;
+                let maxBikeByProg = {};
+                todayRows.forEach(r => {
+                    const p = String(r.Program_Adi || 'Antrenman').trim();
+                    if (!progs.includes(p)) progs.push(p);
+                    todayTonnage += (parseTrFloat(r.Kilo_kg) || 0) * (parseInt(r.Tekrar) || 0);
+                    const b = parseInt(r.Bisiklet_Dk) || 0;
+                    if (b > (maxBikeByProg[p] || 0)) maxBikeByProg[p] = b;
+                });
+                const todayBike = Object.values(maxBikeByProg).reduce((a, b) => a + b, 0);
+                const shortProgs = progs.map(p => p.replace(/\s*Antrenman[ıi]?/i, '').trim());
+
+                if (badge) {
+                    badge.innerText = progs.length > 1 ? `Bugün ${progs.length} Seans Tamamlandı ✓` : "Bugün Tamamlandı ✓";
+                    badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/40 uppercase tracking-wider";
+                }
+                if (title) title.innerText = `${shortProgs.join(' + ')} Tamamlandı`;
+                if (sub) {
+                    const parts = [`${todayRows.length} set`, `${formatTrNum(Math.round(todayTonnage))} kg kaldırıldı`];
+                    if (todayBike > 0) parts.push(`${todayBike} dk bisiklet`);
+                    sub.innerText = `Bugün: ${parts.join(' · ')}`;
+                }
+                if (iconBox) {
+                    iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                    iconBox.className = "w-11 h-11 shrink-0 rounded-2xl bg-brand-500/20 text-brand-400 border border-brand-500/40 flex items-center justify-center text-xl";
+                }
+                if (btn) {
+                    btn.className = "w-full py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition";
+                    btn.innerHTML = '<i class="fa-solid fa-dumbbell text-brand-400"></i> <span id="dashStartBtnText">Ekstra / Telafi Antrenmanı Aç</span>';
+                }
+                return;
+            }
+
+            if (title) title.innerText = meta.title;
+            if (sub) sub.innerText = meta.desc;
+
+            if (meta.isRest) {
+                if (badge) {
+                    badge.innerText = "Dinlenme Günü";
+                    badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 uppercase tracking-wider";
+                }
+                if (iconBox) {
+                    iconBox.innerHTML = '<i class="fa-solid fa-bed"></i>';
+                    iconBox.className = "w-11 h-11 shrink-0 rounded-2xl bg-blue-500/15 text-blue-400 border border-blue-500/30 flex items-center justify-center text-lg";
+                }
+                if (btn) {
+                    btn.className = "w-full py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 border border-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition";
+                    btn.innerHTML = '<i class="fa-solid fa-calendar-day text-blue-400"></i> <span id="dashStartBtnText">İstersen Başka Gün Seç</span>';
+                }
+            } else {
+                if (badge) {
+                    badge.innerText = "Antrenman Günü";
+                    badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 uppercase tracking-wider";
+                }
+                if (iconBox) {
+                    iconBox.innerHTML = '<i class="fa-solid fa-dumbbell"></i>';
+                    iconBox.className = "w-11 h-11 shrink-0 rounded-2xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg";
+                }
+                if (btn) {
+                    btn.className = "w-full py-2.5 bg-brand-600 hover:bg-brand-500 active:scale-[0.98] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition";
+                    btn.innerHTML = '<i class="fa-solid fa-play"></i> <span id="dashStartBtnText">Antrenmana Başla</span>';
+                }
+            }
+        }
+
+        function renderDashboardStats() {
+            renderDashboardHero();
+
+            const evetRows = state.historyLogs.filter(r => String(r.Tamamlandi || '').trim().toUpperCase() === 'EVET');
+
+            // Benzersiz seanslar: (Tarih, Program_Adi)
+            const sessionMap = {};
+            let totalSets = 0;
+            let totalReps = 0;
+            let totalTonnage = 0;
+
+            evetRows.forEach(r => {
+                const dStr = String(r.Tarih || '').split('T')[0];
+                const prog = String(r.Program_Adi || 'Antrenman').trim();
+                const key = `${dStr}___${prog}`;
+                const kg = parseTrFloat(r.Kilo_kg) || 0;
+                const reps = parseInt(r.Tekrar) || 0;
+                const bike = parseInt(r.Bisiklet_Dk) || 0;
+
+                totalSets++;
+                totalReps += reps;
+                totalTonnage += (kg * reps);
+
+                if (!sessionMap[key]) {
+                    sessionMap[key] = { date: dStr, program: prog, bike: bike, tonnage: 0 };
+                }
+                if (bike > sessionMap[key].bike) sessionMap[key].bike = bike;
+                sessionMap[key].tonnage += (kg * reps);
+            });
+
+            const sessions = Object.values(sessionMap);
+            const totalDoneSessions = sessions.length;
+            const totalBikeMin = sessions.reduce((acc, s) => acc + s.bike, 0);
+
+            // Başlangıçtan bu yana geçen tam/aktif hafta sayısı (19 Ekim 2026 Pazartesi)
+            const startMs = new Date(PROGRAM_START_DATE + "T00:00:00").getTime();
+            const now = new Date();
+            const daysSinceStart = Math.max(1, Math.floor((now.getTime() - startMs) / 86400000) + 1);
+            const weeksElapsed = Math.max(1, Math.ceil(daysSinceStart / 7));
+            const plannedSessions = weeksElapsed * WEEKLY_TARGET_SESSIONS;
+            const adherencePct = plannedSessions > 0 ? Math.min(100, (totalDoneSessions / plannedSessions) * 100) : 0;
+
+            // Bu haftanın (Pazartesi - Pazar) seansları
+            const dayOfWeek = now.getDay(); // 0=Paz, 1=Pzt..6=Cmt
+            const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+            const weekDates = [];
+            const weekShortNames = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+            const trainingDayIdx = [1, 3, 5, 6]; // Salı, Perşembe, Cumartesi, Pazar
+
+            for (let i = 0; i < 7; i++) {
+                const dt = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                const k = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+                weekDates.push(k);
+            }
+
+            const thisWeekSessions = sessions.filter(s => weekDates.includes(s.date));
+            const doneDateSet = new Set(thisWeekSessions.map(s => s.date));
+            const weekFullNames = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+            const doneProgramDays = new Set();
+            thisWeekSessions.forEach(s => {
+                const pLower = (s.program || "").toLocaleLowerCase('tr-TR');
+                ["salı", "perşembe", "cumartesi", "pazar"].forEach((dName, i) => {
+                    const fullIdx = [1, 3, 5, 6][i];
+                    if (pLower.includes(dName)) doneProgramDays.add(weekFullNames[fullIdx]);
+                });
+            });
+
+            const weekCountEl = document.getElementById('dashWeekCount');
+            if (weekCountEl) weekCountEl.innerText = `${thisWeekSessions.length} / ${WEEKLY_TARGET_SESSIONS} Antrenman`;
+
+            const pillsEl = document.getElementById('dashWeekPills');
+            if (pillsEl) {
+                const todayKey = getTodayKey();
+                pillsEl.innerHTML = weekDates.map((dKey, idx) => {
+                    const isPlanDay = trainingDayIdx.includes(idx);
+                    const isDoneOnDate = doneDateSet.has(dKey);
+                    const isDoneByProgram = isPlanDay && doneProgramDays.has(weekFullNames[idx]);
+                    const isDone = isDoneOnDate || isDoneByProgram;
+                    const isToday = dKey === todayKey;
+
+                    let cls = "bg-slate-900 text-slate-500 border-slate-800";
+                    let mark = isPlanDay ? "·" : "–";
+                    let titleAttr = "";
+                    if (isDone) {
+                        cls = "bg-brand-500/20 text-brand-300 border-brand-500/50";
+                        mark = "✓";
+                        if (isDoneByProgram && !isDoneOnDate) {
+                            titleAttr = ' title="Bu hafta başka gün telafi edildi"';
+                        }
+                    } else if (isToday) {
+                        cls = "bg-blue-500/20 text-blue-300 border-blue-500/50";
+                        mark = "●";
+                    } else if (isPlanDay) {
+                        cls = "bg-slate-900 text-slate-300 border-slate-700";
+                    }
+
+                    return `
+                        <div class="rounded-lg py-1 border ${cls}"${titleAttr}>
+                            <div class="text-[9px] font-semibold">${weekShortNames[idx]}</div>
+                            <div class="text-[10px] font-black leading-tight">${mark}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // KPI Kartlarını doldur
+            const elPct = document.getElementById('kpiAdherencePct');
+            const elPctSub = document.getElementById('kpiAdherenceSub');
+            const elTon = document.getElementById('kpiTonnage');
+            const elTonSub = document.getElementById('kpiTonnageSub');
+            const elReps = document.getElementById('kpiReps');
+            const elSetsSub = document.getElementById('kpiSetsSub');
+            const elBike = document.getElementById('kpiBike');
+            const elBikeSub = document.getElementById('kpiBikeSub');
+
+            if (elPct) elPct.innerText = totalDoneSessions > 0 ? `%${formatTrNum(adherencePct, 1)}` : "--%";
+            if (elPctSub) elPctSub.innerText = `${totalDoneSessions} / ${plannedSessions} planlanan seans`;
+
+            const tons = totalTonnage / 1000;
+            if (elTon) elTon.innerText = `${formatTrNum(tons, 1)} Ton`;
+            if (elTonSub) elTonSub.innerText = `${formatTrNum(Math.round(totalTonnage))} kg kaldırıldı`;
+
+            if (elReps) elReps.innerText = formatTrNum(totalReps);
+            if (elSetsSub) elSetsSub.innerText = `${formatTrNum(totalSets)} tamamlanan set`;
+
+            const bikeHours = totalBikeMin / 60;
+            if (elBike) elBike.innerText = `${formatTrNum(bikeHours, 1)} Sa`;
+            if (elBikeSub) elBikeSub.innerText = `${formatTrNum(totalBikeMin)} dk bisiklet`;
+
+            // Haftalık Tonaj Grafiği (Son 8 Hafta)
+            const weeklyTon = {};
+            sessions.forEach(s => {
+                const sMs = new Date(s.date + "T00:00:00").getTime();
+                const wIdx = Math.floor((sMs - startMs) / (7 * 86400000)) + 1;
+                if (wIdx >= 1) {
+                    weeklyTon[wIdx] = (weeklyTon[wIdx] || 0) + s.tonnage;
+                }
+            });
+
+            const weekNums = Object.keys(weeklyTon).map(Number).sort((a, b) => a - b).slice(-8);
+            const labels = weekNums.map(w => `H${w}`);
+            const values = weekNums.map(w => Math.round(weeklyTon[w]));
+            const maxVal = values.length > 0 ? Math.max(...values) : 0;
+
+            const bestEl = document.getElementById('dashBestWeek');
+            if (bestEl) bestEl.innerText = maxVal > 0 ? `Rekor: ${formatTrNum(maxVal)} kg` : "Veri bekleniyor";
+
+            renderDashTonnageChart(labels, values);
+        }
+
+        function renderDashTonnageChart(labels, values) {
+            const canvas = document.getElementById('dashTonnageChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+
+            if (dashChartInstance) {
+                dashChartInstance.data.labels = labels;
+                dashChartInstance.data.datasets[0].data = values;
+                dashChartInstance.update();
+                return;
+            }
+
+            dashChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tonaj (kg)',
+                        data: values,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#10b981',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctxItem) => `${formatTrNum(ctxItem.raw)} kg`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // ANTRENMAN EKRANI & CANLI HESAPLAMA
+        // ==========================================
         function getSafeRepNumber(rawStr) {
             if (!rawStr) return "10";
-            const str = ("" + rawStr).trim();
-            const nums = str.match(/\d+/g);
+            const nums = String(rawStr).trim().match(/\d+/g);
             return (nums && nums.length > 0) ? nums[nums.length - 1] : "10";
         }
 
         function renderExercises() {
             const container = document.getElementById('exerciseList');
             const timerBar = document.getElementById('timerBar');
+            const liveBar = document.getElementById('liveProgressBar');
             const cardioSection = document.getElementById('cardioSection');
             const completeBtn = document.getElementById('completeBtnContainer');
             const targetBadge = document.getElementById('targetDurationBadge');
+            const titleEl = document.getElementById('workoutTitle');
+            const descEl = document.getElementById('workoutDesc');
 
             if (!container) return;
             container.innerHTML = '';
 
-            const dayRows = state.programData.filter(r => (r.Gun || '').trim().toLowerCase() === state.activeDay.trim().toLowerCase());
+            const dayRows = state.programData.filter(r => String(r.Gun || '').trim().toLowerCase() === state.activeDay.trim().toLowerCase());
+            const meta = DAY_META[state.activeDay] || { isRest: dayRows.length === 0, title: `${state.activeDay} Antrenmanı`, desc: "" };
 
             if (dayRows.length === 0) {
-                const title = document.getElementById('workoutTitle');
-                const desc = document.getElementById('workoutDesc');
-                if (title) title.innerText = "Dinlenme & Aktif Toparlanma";
-                if (desc) desc.innerText = "Bugün kas onarımı için tam dinlenme günü.";
-                if (targetBadge) targetBadge.innerHTML = `<i class="fa-solid fa-bed mr-1 text-brand-500"></i> Tam Toparlanma`;
+                if (titleEl) titleEl.innerText = meta.title;
+                if (descEl) descEl.innerText = meta.desc || "Bugün kas onarımı için tam dinlenme günü.";
+                if (targetBadge) targetBadge.innerHTML = `<i class="fa-solid fa-bed mr-1 text-blue-400"></i> Tam Toparlanma`;
 
                 container.innerHTML = `
                     <div class="bg-cardbg border border-slate-800 p-6 rounded-2xl text-center space-y-2 shadow-lg">
-                        <i class="fa-solid fa-bed text-3xl text-brand-500 mb-1"></i>
-                        <h3 class="text-sm font-bold text-white">Harika Bir Dinlenme Günü!</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">Merkezi sinir sistemi ve kas liflerinin onarım günü. Ağırlık ve bisiklet yok.</p>
+                        <i class="fa-solid fa-bed text-3xl text-blue-400 mb-1"></i>
+                        <h3 class="text-sm font-bold text-white">Tam Dinlenme Günü</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Ağırlık ve bisiklet yok. İstersen yukarıdaki menüden başka bir günü seçip telafi antrenmanı yapabilirsin.</p>
                     </div>
                 `;
 
                 if (timerBar) timerBar.classList.add('hidden');
+                if (liveBar) liveBar.classList.add('hidden');
                 if (cardioSection) cardioSection.classList.add('hidden');
                 if (completeBtn) completeBtn.classList.add('hidden');
                 return;
             }
 
             if (timerBar) timerBar.classList.remove('hidden');
+            if (liveBar) liveBar.classList.remove('hidden');
             if (completeBtn) completeBtn.classList.remove('hidden');
-            const title = document.getElementById('workoutTitle');
-            const desc = document.getElementById('workoutDesc');
-            if (title) title.innerText = `${state.activeDay} Antrenmanı`;
-            if (desc) desc.innerText = "Süperset tempolu tam vücut / split uyarımı.";
-            if (targetBadge) targetBadge.innerHTML = `<i class="fa-regular fa-clock mr-1 text-brand-500"></i> 40 Dk Güç + 20-25 Dk Kardiyo`;
+            if (titleEl) titleEl.innerText = meta.title;
+            if (descEl) descEl.innerText = meta.desc;
+            if (targetBadge) targetBadge.innerHTML = `<i class="fa-regular fa-clock mr-1 text-brand-500"></i> 35-40 Dk Güç + 25 Dk Bisiklet`;
 
-            const weightRows = dayRows.filter(r => {
-                const isCardioGroup = (r.Superset_Grup || '').toUpperCase() === 'KARDİYO';
-                const isBike = (r.Egzersiz_Adi || '').toLowerCase().includes('bisiklet');
-                return !isCardioGroup && !isBike;
-            });
+            const isCardioRow = (r) => {
+                const g = String(r.Superset_Grup || '').toUpperCase();
+                const n = String(r.Egzersiz_Adi || '').toLowerCase();
+                return g === 'KARDİYO' || n.includes('bisiklet');
+            };
 
-            const cardioRows = dayRows.filter(r => {
-                const isCardioGroup = (r.Superset_Grup || '').toUpperCase() === 'KARDİYO';
-                const isBike = (r.Egzersiz_Adi || '').toLowerCase().includes('bisiklet');
-                return isCardioGroup || isBike;
-            });
+            const weightRows = dayRows.filter(r => !isCardioRow(r));
+            const cardioRows = dayRows.filter(r => isCardioRow(r));
 
             const groups = {};
             weightRows.forEach(row => {
@@ -662,30 +1305,42 @@
                 `;
 
                 groupItems.forEach((ex) => {
-                    const rawReps = ("" + (ex.Hedef_Tekrar || "")).trim();
+                    const rawReps = String(ex.Hedef_Tekrar || '').trim();
                     const defaultRep = getSafeRepNumber(rawReps);
-                    
+                    const setCount = parseInt(ex.Hedef_Set) || 3;
+
+                    // Öncelik: 1) Program_Havuzu Varsayilan_Kg, 2) Son yapılan ağırlık
+                    const sheetKg = parseTrFloat(ex.Varsayilan_Kg);
+                    const lastRec = state.lastExerciseMap[String(ex.Egzersiz_Adi || '').trim()];
                     let defaultKg = "";
-                    let parsedKg = parseFloat(ex.Varsayilan_Kg);
-                    if (!isNaN(parsedKg) && parsedKg > 0) {
-                        defaultKg = parsedKg;
-                    } else if (DEFAULT_WEIGHTS[ex.Egzersiz_Adi] !== undefined) {
-                        defaultKg = DEFAULT_WEIGHTS[ex.Egzersiz_Adi];
+                    if (!isNaN(sheetKg) && sheetKg > 0) {
+                        defaultKg = sheetKg;
+                    } else if (lastRec && lastRec.lastKg > 0) {
+                        defaultKg = lastRec.lastKg;
+                    } else if (sheetKg === 0) {
+                        defaultKg = 0;
                     }
 
-                    const setCount = parseInt(ex.Hedef_Set) || 3;
+                    const lastBadgeHtml = lastRec ? `
+                        <div class="text-[10px] text-emerald-300/90 bg-emerald-950/40 border border-emerald-800/40 px-2 py-1 rounded-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock-rotate-left text-emerald-400 text-[9px]"></i>
+                            <span>${lastRec.summary}</span>
+                        </div>
+                    ` : '';
 
                     groupHTML += `
                         <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-xl space-y-2">
-                            <div class="flex justify-between items-start">
+                            <div class="flex justify-between items-start gap-2">
                                 <div>
-                                    <h4 class="text-xs font-bold text-slate-100">${ex.Egzersiz_Adi}</h4>
-                                    <p class="text-[10px] text-brand-400">${ex.Hedef_Kas}</p>
+                                    <h4 class="text-xs font-bold text-slate-100 leading-snug">${ex.Egzersiz_Adi}</h4>
+                                    <p class="text-[10px] text-brand-400">${ex.Hedef_Kas || ''}</p>
                                 </div>
-                                <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">${setCount} Set x ${rawReps}</span>
+                                <span class="text-[10px] shrink-0 bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">${setCount} × ${rawReps}</span>
                             </div>
-                            <div class="text-[10px] text-slate-400 bg-slate-950 p-1.5 rounded flex items-center gap-1">
-                                <i class="fa-solid fa-shield text-blue-400"></i> ${ex.Postur_Etkisi}
+                            ${lastBadgeHtml}
+                            <div class="text-[10px] text-slate-400 bg-slate-950 p-1.5 rounded flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield text-blue-400 text-[9px]"></i>
+                                <span>${ex.Postur_Etkisi || ''}</span>
                             </div>
                             <div class="pt-1 space-y-1.5">
                     `;
@@ -693,11 +1348,16 @@
                     for (let s = 1; s <= setCount; s++) {
                         groupHTML += `
                             <div class="flex items-center gap-2 text-xs">
-                                <span class="text-[10px] text-slate-500 font-mono w-7">S${s}:</span>
-                                <input type="number" step="0.5" placeholder="kg" value="${defaultKg}" id="w_${ex.Sira}_${s}" class="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-center text-xs text-white">
-                                <input type="number" placeholder="tekrar" value="${defaultRep}" id="r_${ex.Sira}_${s}" class="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-center text-xs text-white">
-                                <label class="flex items-center gap-1 cursor-pointer ml-auto">
-                                    <input type="checkbox" onchange="triggerTimerOnSet(this)" id="chk_${ex.Sira}_${s}" class="w-4 h-4 rounded text-brand-500 bg-slate-950 border-slate-800">
+                                <span class="text-[10px] text-slate-500 font-mono w-6">S${s}</span>
+                                <div class="relative">
+                                    <input type="number" step="0.5" placeholder="kg" value="${defaultKg}" id="w_${ex.Sira}_${s}" oninput="updateLiveStats()" class="w-16 bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-lg px-2 py-1.5 text-center text-xs text-white focus:outline-none">
+                                </div>
+                                <span class="text-[10px] text-slate-600">×</span>
+                                <div class="relative">
+                                    <input type="number" placeholder="tek" value="${defaultRep}" id="r_${ex.Sira}_${s}" oninput="updateLiveStats()" class="w-16 bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-lg px-2 py-1.5 text-center text-xs text-white focus:outline-none">
+                                </div>
+                                <label class="flex items-center gap-1 cursor-pointer ml-auto p-1">
+                                    <input type="checkbox" onchange="onSetChecked(this, '${ex.Egzersiz_Adi}')" id="chk_${ex.Sira}_${s}" class="workout-set-chk w-5 h-5 rounded-md text-brand-500 bg-slate-950 border-slate-700 cursor-pointer">
                                 </label>
                             </div>
                         `;
@@ -716,303 +1376,119 @@
                 const cTitle = document.getElementById('cardioTitle');
                 const cDesc = document.getElementById('cardioDesc');
                 const cChk = document.getElementById('cardioCheck');
-                if (cTitle) cTitle.innerText = `${c.Hedef_Tekrar} ${c.Egzersiz_Adi}`;
-                if (cDesc) cDesc.innerText = `${c.Hedef_Kas} • ${c.Postur_Etkisi}`;
+                const cMin = document.getElementById('cardioMinutesInput');
+                if (cTitle) cTitle.innerText = c.Egzersiz_Adi || 'Kondisyon Bisikleti (Zone 2)';
+                if (cDesc) cDesc.innerText = `${c.Hedef_Kas || ''} • ${c.Postur_Etkisi || ''}`;
                 if (cChk) cChk.checked = false;
+                const match = String(c.Hedef_Tekrar || '').match(/\d+/);
+                if (cMin) cMin.value = match ? parseInt(match[0]) : 25;
             } else {
                 if (cardioSection) cardioSection.classList.add('hidden');
             }
+
+            updateLiveStats();
+        }
+
+        function onSetChecked(cb, exName) {
+            updateLiveStats();
+            if (cb.checked) {
+                const lower = String(exName || '').toLowerCase();
+                const isHeavyLeg = lower.includes('squat') || lower.includes('rdl') || lower.includes('deadlift');
+                startTimer(isHeavyLeg ? 90 : 60);
+            }
+        }
+
+        function updateLiveStats() {
+            const checkboxes = document.querySelectorAll('.workout-set-chk');
+            const total = checkboxes.length;
+            let done = 0;
+            let tonnage = 0;
+
+            checkboxes.forEach(chk => {
+                if (chk.checked) {
+                    done++;
+                    const parts = chk.id.split('_'); // chk_Sira_Set
+                    const wEl = document.getElementById(`w_${parts[1]}_${parts[2]}`);
+                    const rEl = document.getElementById(`r_${parts[1]}_${parts[2]}`);
+                    const kg = parseTrFloat(wEl ? wEl.value : 0) || 0;
+                    const rep = parseInt(rEl ? rEl.value : 0) || 0;
+                    tonnage += (kg * rep);
+                }
+            });
+
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const textEl = document.getElementById('liveStatsText');
+            const fillEl = document.getElementById('liveProgressFill');
+            if (textEl) textEl.innerText = `${done} / ${total} Set · ${formatTrNum(Math.round(tonnage))} kg`;
+            if (fillEl) fillEl.style.width = `${pct}%`;
         }
 
         // ==========================================
-        // GEÇMİŞ (HISTORY) - İKİ ANA AKORDİYON MOTORU
+        // DİNLENME SAYACI
         // ==========================================
-        function toggleSection(sectionId) {
-            const body = document.getElementById(`body-${sectionId}`);
-            const icon = document.getElementById(`icon-${sectionId}`);
-            if (!body || !icon) return;
-
-            if (body.classList.contains('hidden')) {
-                body.classList.remove('hidden');
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-up');
-            } else {
-                body.classList.add('hidden');
-                icon.classList.remove('fa-chevron-up');
-                icon.classList.add('fa-chevron-down');
-            }
-        }
-
-        async function fetchAllHistory() {
-            fetchWorkoutHistory();
-            fetchSupplementHistory();
-        }
-
-        // 1. Antrenman Geçmişini Çek ve Render Et
-        async function fetchWorkoutHistory() {
-            const container = document.getElementById('workoutHistoryList');
-            if (!container) return;
-            container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1 text-brand-500"></i> Antrenman kayıtları alınıyor...</div>';
-
-            try {
-                const res = await fetch(`${API_URL}?action=getHistory&nocache=${Date.now()}`);
-                const json = await res.json();
-                if (json.status === "success" && json.data.length > 0) {
-                    renderWorkoutHistory(json.data);
-                } else {
-                    container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı antrenman bulunamadı.</div>';
-                }
-            } catch(e) {
-                container.innerHTML = '<div class="text-center py-4 text-xs text-rose-400">Antrenman geçmişi alınamadı.</div>';
-            }
-        }
-
-        function renderWorkoutHistory(logs) {
-            const container = document.getElementById('workoutHistoryList');
-            if (!container) return;
-            container.innerHTML = '';
-
-            const groups = {};
-            [...logs].forEach(row => {
-                const rawDate = row.Tarih || 'Bilinmeyen';
-                const dStr = ("" + rawDate).split('T')[0];
-                const prog = row.Program_Adi || 'Antrenman';
-                const key = `${dStr}___${prog}`;
-
-                if (!groups[key]) {
-                    groups[key] = {
-                        date: dStr,
-                        program: prog,
-                        cardio: parseInt(row.Bisiklet_Dk) || 0,
-                        exercises: {}
-                    };
-                }
-
-                if (parseInt(row.Bisiklet_Dk) > groups[key].cardio) {
-                    groups[key].cardio = parseInt(row.Bisiklet_Dk);
-                }
-
-                const exName = row.Egzersiz_Adi;
-                if (!exName) return;
-
-                if (!groups[key].exercises[exName]) {
-                    groups[key].exercises[exName] = {};
-                }
-
-                const sNo = parseInt(row.Set_No) || 1;
-                groups[key].exercises[exName][sNo] = {
-                    setNo: sNo,
-                    kg: row.Kilo_kg,
-                    reps: row.Tekrar,
-                    done: ("" + row.Tamamlandi).toUpperCase() === 'EVET'
-                };
-            });
-
-            const keys = Object.keys(groups).reverse();
-            if (keys.length === 0) {
-                container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı antrenman yok.</div>';
-                return;
-            }
-
-            keys.forEach((k, idx) => {
-                const session = groups[k];
-                let exHtml = '';
-
-                for (let ex in session.exercises) {
-                    const setMap = session.exercises[ex];
-                    const sortedSets = Object.values(setMap).sort((a,b) => a.setNo - b.setNo);
-
-                    const setChips = sortedSets.map(s => `
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono ${s.done ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/50' : 'bg-slate-900 text-slate-400 border border-slate-800'}">
-                            S${s.setNo}: ${s.kg}kg × ${s.reps} ${s.done ? '✓' : ''}
-                        </span>
-                    `).join('');
-
-                    exHtml += `
-                        <div class="border-t border-slate-800/80 pt-2 first:border-0 first:pt-0">
-                            <div class="text-xs font-semibold text-slate-200">${ex}</div>
-                            <div class="flex flex-wrap gap-1.5 mt-1.5">${setChips}</div>
-                        </div>
-                    `;
-                }
-
-                const cardioBadge = session.cardio > 0 ? `
-                    <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1">
-                        <i class="fa-solid fa-person-biking text-xs"></i> ${session.cardio} Dk Bisiklet
-                    </span>
-                ` : '';
-
-                container.innerHTML += `
-                    <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl overflow-hidden">
-                        <div onclick="toggleSubItem('w_${idx}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-slate-800/50 transition">
-                            <div class="space-y-0.5">
-                                <div class="text-xs font-bold text-brand-400">${session.program}</div>
-                                <div class="text-[10px] text-slate-400 font-mono"><i class="fa-regular fa-calendar mr-1"></i>${session.date}</div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                ${cardioBadge}
-                                <i id="icon-w_${idx}" class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i>
-                            </div>
-                        </div>
-                        <div id="body-w_${idx}" class="hidden border-t border-slate-800/60 p-3 bg-slate-950/60 space-y-2">
-                            ${exHtml}
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        // 2. Takviye Geçmişini Çek ve Render Et
-        async function fetchSupplementHistory() {
-            const container = document.getElementById('suppHistoryList');
-            if (!container) return;
-            container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1 text-accent"></i> Takviye kayıtları alınıyor...</div>';
-
-            try {
-                const res = await fetch(`${API_URL}?action=getSupplementHistory&nocache=${Date.now()}`);
-                const json = await res.json();
-                if (json.status === "success" && json.data.length > 0) {
-                    renderSupplementHistory(json.data);
-                } else {
-                    container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı takviye bulunamadı.</div>';
-                }
-            } catch(e) {
-                container.innerHTML = '<div class="text-center py-4 text-xs text-rose-400">Takviye geçmişi alınamadı.</div>';
-            }
-        }
-
-        function renderSupplementHistory(logs) {
-            const container = document.getElementById('suppHistoryList');
-            if (!container) return;
-            container.innerHTML = '';
-
-            // Gün bazında alınan takviyeleri grupla
-            const dayGroups = {};
-            logs.forEach(row => {
-                const rawDate = row.Tarih || '';
-                const dStr = ("" + rawDate).split('T')[0];
-                if (!dStr) return;
-
-                if (!dayGroups[dStr]) dayGroups[dStr] = [];
-                if (row.Durum === "ALINDI" && !dayGroups[dStr].includes(row.Takviye_Adi)) {
-                    dayGroups[dStr].push(row.Takviye_Adi);
-                }
-            });
-
-            const dates = Object.keys(dayGroups).reverse();
-            if (dates.length === 0) {
-                container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı takviye yok.</div>';
-                return;
-            }
-
-            dates.forEach((dStr, idx) => {
-                const takenList = dayGroups[dStr];
-                const takenCount = takenList.length;
-                const totalCount = MASTER_SUPPLEMENTS.length;
-                const allDone = takenCount >= totalCount;
-
-                let suppItemsHtml = '';
-                MASTER_SUPPLEMENTS.forEach(sup => {
-                    const isTaken = takenList.includes(sup.name);
-                    suppItemsHtml += `
-                        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/40 last:border-0 text-xs">
-                            <div class="space-y-0.5">
-                                <span class="font-medium ${isTaken ? 'text-slate-200' : 'text-slate-400 line-through opacity-60'}">${sup.name}</span>
-                                <div class="text-[9px] text-slate-500">${sup.time}</div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isTaken ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50' : 'bg-slate-900 text-slate-600 border border-slate-800'}">
-                                ${isTaken ? '✓ Alındı' : '✗ Unutuldu'}
-                            </span>
-                        </div>
-                    `;
-                });
-
-                container.innerHTML += `
-                    <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl overflow-hidden">
-                        <div onclick="toggleSubItem('s_${idx}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-slate-800/50 transition">
-                            <div class="space-y-0.5">
-                                <div class="text-xs font-bold text-white font-mono"><i class="fa-regular fa-calendar mr-1 text-accent"></i>${dStr}</div>
-                                <div class="text-[10px] ${allDone ? 'text-brand-400' : 'text-amber-400'}">${takenCount} / ${totalCount} Takviye Alındı</div>
-                            </div>
-                            <i id="icon-s_${idx}" class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i>
-                        </div>
-                        <div id="body-s_${idx}" class="hidden border-t border-slate-800/60 p-3 bg-slate-950/60 space-y-1">
-                            ${suppItemsHtml}
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        function toggleSubItem(id) {
-            const body = document.getElementById(`body-${id}`);
-            const icon = document.getElementById(`icon-${id}`);
-            if (!body || !icon) return;
-
-            if (body.classList.contains('hidden')) {
-                body.classList.remove('hidden');
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-up');
-            } else {
-                body.classList.add('hidden');
-                icon.classList.remove('fa-chevron-up');
-                icon.classList.add('fa-chevron-down');
-            }
-        }
-
-        // --- TIMER ---
         function startTimer(sec) {
             clearInterval(timerInterval);
+            timerTotalSec = sec;
             let rem = sec;
-            updateTimerDisplay(rem);
+            updateTimerUI(rem, sec);
+
             timerInterval = setInterval(() => {
                 rem--;
-                updateTimerDisplay(rem);
+                updateTimerUI(rem, sec);
                 if (rem <= 0) {
                     clearInterval(timerInterval);
                     playBeep();
+                    if (navigator.vibrate) {
+                        try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+                    }
+                    showToast("Dinlenme bitti, sonraki sete hazır!", "info");
                 }
             }, 1000);
         }
 
         function resetTimer() {
             clearInterval(timerInterval);
-            updateTimerDisplay(45);
+            updateTimerUI(60, 60);
+            const prog = document.getElementById('timerProgress');
+            if (prog) prog.style.width = "0%";
         }
 
-        function updateTimerDisplay(sec) {
-            const m = Math.floor(sec / 60).toString().padStart(2, '0');
-            const s = (sec % 60).toString().padStart(2, '0');
+        function updateTimerUI(rem, total) {
+            const safeRem = Math.max(0, rem);
+            const m = Math.floor(safeRem / 60).toString().padStart(2, '0');
+            const s = (safeRem % 60).toString().padStart(2, '0');
             const disp = document.getElementById('timerDisplay');
+            const prog = document.getElementById('timerProgress');
             if (disp) disp.innerText = `${m}:${s}`;
-        }
-
-        function triggerTimerOnSet(cb) {
-            if (cb.checked) startTimer(45);
+            if (prog) prog.style.width = `${total > 0 ? Math.round(((total - safeRem) / total) * 100) : 0}%`;
         }
 
         function playBeep() {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
                 const osc = ctx.createOscillator();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(880, ctx.currentTime);
                 osc.connect(ctx.destination);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.25);
-            } catch(e) {}
+            } catch (e) {}
         }
 
-        // --- SYNC QUEUE ---
+        // ==========================================
+        // ANTRENMAN KAYIT & EŞİTLEME KUYRUĞU
+        // ==========================================
         function addToSyncQueue(payload) {
-            const queue = JSON.parse(localStorage.getItem('fitpro_sync_queue')) || [];
+            const queue = lsGetJSON('fitpro_sync_queue', []);
             queue.push({ id: Date.now(), payload: payload });
-            localStorage.setItem('fitpro_sync_queue', JSON.stringify(queue));
+            lsSet('fitpro_sync_queue', JSON.stringify(queue));
             processSyncQueue();
         }
 
         async function processSyncQueue() {
-            const queue = JSON.parse(localStorage.getItem('fitpro_sync_queue')) || [];
+            const queue = lsGetJSON('fitpro_sync_queue', []);
             if (queue.length === 0) return;
 
             const statusEl = document.getElementById('syncStatus');
@@ -1032,21 +1508,16 @@
                 }
             }
 
-            localStorage.setItem('fitpro_sync_queue', JSON.stringify(remaining));
+            lsSet('fitpro_sync_queue', JSON.stringify(remaining));
             if (statusEl) statusEl.innerText = remaining.length === 0 ? "● Tablo Güncel" : "⚠️ Bekleyen Veri Var";
         }
 
         function completeAndSaveWorkout() {
-            const dayRows = state.programData.filter(r => (r.Gun || '').trim().toLowerCase() === state.activeDay.trim().toLowerCase());
+            const dayRows = state.programData.filter(r => String(r.Gun || '').trim().toLowerCase() === state.activeDay.trim().toLowerCase());
             const weightRows = dayRows.filter(r => {
-                const isCardioGroup = (r.Superset_Grup || '').toUpperCase() === 'KARDİYO';
-                const isBike = (r.Egzersiz_Adi || '').toLowerCase().includes('bisiklet');
-                return !isCardioGroup && !isBike;
-            });
-            const cardioRows = dayRows.filter(r => {
-                const isCardioGroup = (r.Superset_Grup || '').toUpperCase() === 'KARDİYO';
-                const isBike = (r.Egzersiz_Adi || '').toLowerCase().includes('bisiklet');
-                return isCardioGroup || isBike;
+                const g = String(r.Superset_Grup || '').toUpperCase();
+                const n = String(r.Egzersiz_Adi || '').toLowerCase();
+                return g !== 'KARDİYO' && !n.includes('bisiklet');
             });
 
             const setsToLog = [];
@@ -1058,112 +1529,298 @@
                     const cInput = document.getElementById(`chk_${ex.Sira}_${s}`);
 
                     if (wInput && rInput) {
-                        let parsedWeight = parseFloat(wInput.value);
-                        if (isNaN(parsedWeight)) {
-                            parsedWeight = parseFloat(DEFAULT_WEIGHTS[ex.Egzersiz_Adi]) || 0;
-                        }
-
-                        let parsedReps = parseInt(rInput.value);
-                        if (isNaN(parsedReps)) {
-                            parsedReps = parseInt(getSafeRepNumber(ex.Hedef_Tekrar));
-                        }
-
+                        const parsedWeight = parseTrFloat(wInput.value);
+                        const parsedReps = parseInt(rInput.value);
                         setsToLog.push({
                             exerciseName: ex.Egzersiz_Adi,
                             setNo: s,
-                            weight: parsedWeight,
-                            reps: parsedReps,
+                            weight: isNaN(parsedWeight) ? 0 : parsedWeight,
+                            reps: isNaN(parsedReps) ? parseInt(getSafeRepNumber(ex.Hedef_Tekrar)) : parsedReps,
                             done: cInput ? cInput.checked : false
                         });
                     }
                 }
             });
 
-            let cardioMinutes = 0;
             const cardioChecked = document.getElementById('cardioCheck') ? document.getElementById('cardioCheck').checked : false;
-            if (cardioChecked && cardioRows.length > 0) {
-                const match = ("" + cardioRows[0].Hedef_Tekrar).match(/\d+/);
-                cardioMinutes = match ? parseInt(match[0]) : 20;
+            const cardioInputVal = parseInt(document.getElementById('cardioMinutesInput')?.value) || 0;
+            const cardioMinutes = cardioChecked ? cardioInputVal : 0;
+            const noteVal = (document.getElementById('workoutNoteInput')?.value || '').trim();
+
+            if (noteVal) {
+                const notesMap = lsGetJSON('fitpro_notes', {});
+                notesMap[`${getTodayKey()}___${state.activeDay} Antrenmanı`] = noteVal;
+                lsSet('fitpro_notes', JSON.stringify(notesMap));
             }
 
             const payload = {
                 action: "logWorkout",
                 programTitle: `${state.activeDay} Antrenmanı`,
                 cardioMinutes: cardioMinutes,
+                notes: noteVal,
                 sets: setsToLog
             };
 
             addToSyncQueue(payload);
-            alert("Harika! Antrenman verileriniz Google Sheets tablonuza işlendi.");
+
+            // Anında yerel geçmişi güncelle (Dashboard'da hemen görünsün)
+            const todayStr = getTodayKey();
+            setsToLog.forEach(s => {
+                state.historyLogs.push({
+                    Tarih: todayStr,
+                    Program_Adi: `${state.activeDay} Antrenmanı`,
+                    Egzersiz_Adi: s.exerciseName,
+                    Set_No: s.setNo,
+                    Kilo_kg: s.weight,
+                    Tekrar: s.reps,
+                    Tamamlandi: s.done ? "EVET" : "HAYIR",
+                    Bisiklet_Dk: cardioMinutes
+                });
+            });
+            lsSet('fitpro_cached_history', JSON.stringify(state.historyLogs));
+            buildLastExerciseMap();
+            renderDashboardStats();
+
+            showToast("Antrenman Google Tablona kaydedildi!", "success");
+            setTimeout(() => switchTab('dashboard'), 900);
         }
 
-        // --- SUPPLEMENTS ---
-        function getTodaySupps() {
-            const key = `fitpro_supps_${getTodayKey()}`;
-            const stored = localStorage.getItem(key);
-            
-            if (stored) {
-                let current = JSON.parse(stored);
-                const hasGreen = current.some(s => s.id === "green_detox");
-                if (!hasGreen) {
-                    current = MASTER_SUPPLEMENTS.map(master => {
-                        const existing = current.find(c => c.id === master.id);
-                        return existing ? { ...master, taken: existing.taken } : { ...master, taken: false };
-                    });
-                    localStorage.setItem(key, JSON.stringify(current));
-                }
-                return current;
+        // ==========================================
+        // GEÇMİŞ (HISTORY)
+        // ==========================================
+        function toggleSection(sectionId) {
+            const body = document.getElementById(`body-${sectionId}`);
+            const icon = document.getElementById(`icon-${sectionId}`);
+            if (!body || !icon) return;
+            const isHidden = body.classList.toggle('hidden');
+            icon.classList.toggle('fa-chevron-down', isHidden);
+            icon.classList.toggle('fa-chevron-up', !isHidden);
+        }
+
+        function toggleSubItem(id) {
+            const body = document.getElementById(`body-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (!body || !icon) return;
+            const isHidden = body.classList.toggle('hidden');
+            icon.classList.toggle('fa-chevron-down', isHidden);
+            icon.classList.toggle('fa-chevron-up', !isHidden);
+        }
+
+        async function fetchAllHistory(forceRefresh = false) {
+            if (forceRefresh || state.historyLogs.length === 0) {
+                await fetchHistoryAndBuildDashboard();
             } else {
-                const initial = MASTER_SUPPLEMENTS.map(s => ({ ...s, taken: false }));
-                localStorage.setItem(key, JSON.stringify(initial));
-                return initial;
+                renderWorkoutHistory(state.historyLogs);
             }
+            fetchSupplementHistory();
+        }
+
+        function renderWorkoutHistory(logs) {
+            const container = document.getElementById('workoutHistoryList');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const notesMap = lsGetJSON('fitpro_notes', {});
+            const groups = {};
+            logs.forEach(row => {
+                const dStr = String(row.Tarih || 'Bilinmeyen').split('T')[0];
+                const prog = row.Program_Adi || 'Antrenman';
+                const key = `${dStr}___${prog}`;
+
+                if (!groups[key]) {
+                    groups[key] = { date: dStr, program: prog, cardio: 0, tonnage: 0, note: notesMap[key] || row.Notlar || '', exercises: {} };
+                }
+                const bike = parseInt(row.Bisiklet_Dk) || 0;
+                if (bike > groups[key].cardio) groups[key].cardio = bike;
+
+                const exName = row.Egzersiz_Adi;
+                if (!exName) return;
+                if (!groups[key].exercises[exName]) groups[key].exercises[exName] = {};
+
+                const sNo = parseInt(row.Set_No) || 1;
+                const kg = parseTrFloat(row.Kilo_kg) || 0;
+                const reps = parseInt(row.Tekrar) || 0;
+                const done = String(row.Tamamlandi || '').toUpperCase() === 'EVET';
+                if (done) groups[key].tonnage += (kg * reps);
+
+                groups[key].exercises[exName][sNo] = { setNo: sNo, kg, reps, done };
+            });
+
+            const keys = Object.keys(groups).reverse();
+            if (keys.length === 0) {
+                container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı antrenman yok.</div>';
+                return;
+            }
+
+            keys.forEach((k, idx) => {
+                const session = groups[k];
+                let exHtml = '';
+                if (session.note) {
+                    exHtml += `<div class="text-[11px] text-amber-300 bg-amber-950/30 border border-amber-800/40 rounded-lg px-2.5 py-1.5 mb-2"><i class="fa-regular fa-note-sticky mr-1"></i> ${session.note}</div>`;
+                }
+
+                for (let ex in session.exercises) {
+                    const sortedSets = Object.values(session.exercises[ex]).sort((a, b) => a.setNo - b.setNo);
+                    const setChips = sortedSets.map(s => `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono ${s.done ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/50' : 'bg-slate-900 text-slate-400 border border-slate-800'}">
+                            S${s.setNo}: ${formatTrNum(s.kg, 1)}kg × ${s.reps} ${s.done ? '✓' : ''}
+                        </span>
+                    `).join('');
+
+                    exHtml += `
+                        <div class="border-t border-slate-800/80 pt-2 first:border-0 first:pt-0">
+                            <div class="text-xs font-semibold text-slate-200">${ex}</div>
+                            <div class="flex flex-wrap gap-1.5 mt-1.5">${setChips}</div>
+                        </div>
+                    `;
+                }
+
+                const cardioBadge = session.cardio > 0
+                    ? `<span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-person-biking mr-1"></i>${session.cardio} dk</span>`
+                    : '';
+
+                container.innerHTML += `
+                    <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl overflow-hidden">
+                        <div onclick="toggleSubItem('w_${idx}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-slate-800/50 transition">
+                            <div class="space-y-0.5">
+                                <div class="text-xs font-bold text-brand-400">${session.program}</div>
+                                <div class="text-[10px] text-slate-400 font-mono">
+                                    <i class="fa-regular fa-calendar mr-1"></i>${session.date} · <span class="text-slate-300">${formatTrNum(Math.round(session.tonnage))} kg</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${cardioBadge}
+                                <i id="icon-w_${idx}" class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i>
+                            </div>
+                        </div>
+                        <div id="body-w_${idx}" class="hidden border-t border-slate-800/60 p-3 bg-slate-950/60 space-y-2">
+                            ${exHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function fetchSupplementHistory() {
+            const container = document.getElementById('suppHistoryList');
+            if (!container) return;
+            container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1 text-accent"></i> Yükleniyor...</div>';
+            try {
+                const res = await fetch(`${API_URL}?action=getSupplementHistory&nocache=${Date.now()}`);
+                const json = await res.json();
+                if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
+                    renderSupplementHistory(json.data);
+                } else {
+                    container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı takviye bulunamadı.</div>';
+                }
+            } catch (e) {
+                container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Çevrimdışı modda takviye geçmişi görüntülenemiyor.</div>';
+            }
+        }
+
+        function renderSupplementHistory(logs) {
+            const container = document.getElementById('suppHistoryList');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const dayGroups = {};
+            logs.forEach(row => {
+                const dStr = String(row.Tarih || '').split('T')[0];
+                if (!dStr) return;
+                if (!dayGroups[dStr]) dayGroups[dStr] = [];
+                if (row.Durum === "ALINDI" && !dayGroups[dStr].includes(row.Takviye_Adi)) {
+                    dayGroups[dStr].push(row.Takviye_Adi);
+                }
+            });
+
+            const dates = Object.keys(dayGroups).reverse();
+            if (dates.length === 0) {
+                container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">Kayıtlı takviye yok.</div>';
+                return;
+            }
+
+            dates.forEach((dStr, idx) => {
+                const takenList = dayGroups[dStr];
+                const itemsHtml = takenList.map(name => `
+                    <div class="flex items-center justify-between py-1 text-xs border-b border-slate-800/40 last:border-0">
+                        <span class="text-slate-200">${name}</span>
+                        <span class="text-[10px] font-bold text-emerald-400">✓ Alındı</span>
+                    </div>
+                `).join('');
+
+                container.innerHTML += `
+                    <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl overflow-hidden">
+                        <div onclick="toggleSubItem('s_${idx}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-slate-800/50 transition">
+                            <div>
+                                <div class="text-xs font-bold text-white font-mono"><i class="fa-regular fa-calendar mr-1 text-accent"></i>${dStr}</div>
+                                <div class="text-[10px] text-brand-400">${takenList.length} takviye alındı</div>
+                            </div>
+                            <i id="icon-s_${idx}" class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i>
+                        </div>
+                        <div id="body-s_${idx}" class="hidden border-t border-slate-800/60 p-3 bg-slate-950/60 space-y-1">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==========================================
+        // TAKVİYELER
+        // ==========================================
+        function getTodaySupps() {
+            const key = `fitpro_supps_v2_${getTodayKey()}`;
+            const stored = lsGetJSON(key, null);
+            if (stored && stored.length === MASTER_SUPPLEMENTS.length) {
+                return stored;
+            }
+            const initial = MASTER_SUPPLEMENTS.map(s => ({ ...s, taken: false }));
+            lsSet(key, JSON.stringify(initial));
+            return initial;
         }
 
         async function fetchTodaySupplementsFromSheets() {
             try {
                 const res = await fetch(`${API_URL}?action=getTodayStatus&nocache=${Date.now()}`);
                 const json = await res.json();
-                if (json.status === "success" && json.takenSupplements) {
-                    const key = `fitpro_supps_${getTodayKey()}`;
+                if (json.status === "success" && Array.isArray(json.takenSupplements)) {
+                    const key = `fitpro_supps_v2_${getTodayKey()}`;
                     const current = getTodaySupps();
-                    
                     let changed = false;
                     current.forEach(item => {
-                        if (json.takenSupplements.includes(item.name)) {
-                            if (!item.taken) {
-                                item.taken = true;
-                                changed = true;
-                            }
+                        if (json.takenSupplements.includes(item.name) && !item.taken) {
+                            item.taken = true;
+                            changed = true;
                         }
                     });
-                    
                     if (changed) {
-                        localStorage.setItem(key, JSON.stringify(current));
+                        lsSet(key, JSON.stringify(current));
                         renderSupplements();
                     }
                 }
-            } catch(e) {
-                console.warn("Bugünkü supplement durumu tablodan okunamadı:", e);
-            }
+            } catch (e) {}
         }
 
         function renderSupplements() {
             const container = document.getElementById('supplementList');
+            const badge = document.getElementById('suppProgressBadge');
             if (!container) return;
+
             const supps = getTodaySupps();
+            const takenCount = supps.filter(s => s.taken).length;
+            if (badge) badge.innerText = `${takenCount} / ${supps.length} Alındı`;
 
             container.innerHTML = supps.map((sup, idx) => `
-                <div class="bg-cardbg p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between shadow-md">
+                <div class="bg-cardbg p-3.5 rounded-2xl border ${sup.taken ? 'border-brand-500/40' : 'border-slate-800'} flex items-center justify-between gap-2 shadow-md transition">
                     <div class="space-y-0.5">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-white">${sup.name}</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-bold ${sup.taken ? 'text-brand-300' : 'text-white'}">${sup.name}</span>
                             <span class="text-[10px] bg-slate-900 text-brand-400 px-2 py-0.5 rounded border border-slate-800 font-mono">${sup.dose}</span>
                         </div>
                         <div class="text-[10px] text-amber-400"><i class="fa-regular fa-clock mr-1"></i> ${sup.time}</div>
                         <div class="text-[10px] text-slate-400">${sup.reason}</div>
                     </div>
-                    <button onclick="toggleSupplement(${idx})" class="w-8 h-8 rounded-xl flex items-center justify-center transition ${sup.taken ? 'bg-brand-600 text-white' : 'bg-slate-900 text-slate-600 border border-slate-800'}">
+                    <button type="button" onclick="toggleSupplement(${idx})" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center transition ${sup.taken ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/25' : 'bg-slate-900 text-slate-600 border border-slate-800'}">
                         <i class="fa-solid fa-check text-sm"></i>
                     </button>
                 </div>
@@ -1171,10 +1828,10 @@
         }
 
         function toggleSupplement(idx) {
-            const key = `fitpro_supps_${getTodayKey()}`;
+            const key = `fitpro_supps_v2_${getTodayKey()}`;
             const supps = getTodaySupps();
             supps[idx].taken = !supps[idx].taken;
-            localStorage.setItem(key, JSON.stringify(supps));
+            lsSet(key, JSON.stringify(supps));
             renderSupplements();
 
             if (supps[idx].taken) {
@@ -1183,62 +1840,69 @@
                     supplementName: supps[idx].name,
                     scheduledTime: supps[idx].time
                 });
+                showToast(`${supps[idx].name} işlendi`, "success");
             }
         }
 
-        // --- WATER & YAZIO ---
+        // ==========================================
+        // SU & MAKRO
+        // ==========================================
         function initWaterForToday() {
             const key = `fitpro_water_${getTodayKey()}`;
-            state.water = parseInt(localStorage.getItem(key)) || 0;
-            const wDisp = document.getElementById('waterDisplay');
-            if (wDisp) wDisp.innerText = state.water;
+            state.water = parseInt(lsGet(key, '0')) || 0;
+            updateWaterUI();
         }
 
         function addWater(amount) {
             const key = `fitpro_water_${getTodayKey()}`;
-            state.water += amount;
-            localStorage.setItem(key, state.water);
-            const wDisp = document.getElementById('waterDisplay');
-            if (wDisp) wDisp.innerText = state.water;
+            state.water = Math.max(0, state.water + amount);
+            lsSet(key, String(state.water));
+            updateWaterUI();
+        }
+
+        function updateWaterUI() {
+            const disp = document.getElementById('dashWaterDisplay');
+            const bar = document.getElementById('dashWaterBar');
+            if (disp) disp.innerText = formatTrNum(state.water);
+            if (bar) bar.style.width = `${Math.min(100, Math.round((state.water / WATER_GOAL_ML) * 100))}%`;
         }
 
         function saveDailyNutrition() {
-            const cal = parseInt(document.getElementById('macroCal').value) || 0;
-            const prot = parseInt(document.getElementById('macroProt').value) || 0;
-            const carb = parseInt(document.getElementById('macroCarb').value) || 0;
-            const fat = parseInt(document.getElementById('macroFat').value) || 0;
+            const cal = parseInt(document.getElementById('macroCal')?.value) || 0;
+            const prot = parseInt(document.getElementById('macroProt')?.value) || 0;
+            const carb = parseInt(document.getElementById('macroCarb')?.value) || 0;
+            const fat = parseInt(document.getElementById('macroFat')?.value) || 0;
 
-            const payload = {
+            addToSyncQueue({
                 action: "logDailySummary",
                 calories: cal,
                 protein: prot,
                 carbs: carb,
                 fat: fat,
                 water: state.water
-            };
-
-            addToSyncQueue(payload);
-            alert("Yazıo ve su verileriniz kaydedildi!");
+            });
+            showToast("Makro ve su verileri tabloya kaydedildi!", "success");
         }
 
-        // --- METRICS ---
+        // ==========================================
+        // ÖLÇÜMLER & HAREKET GÜÇ GRAFİĞİ
+        // ==========================================
         function saveBodyMetric() {
-            const w = parseFloat(document.getElementById('mWeight').value);
-            const waist = parseFloat(document.getElementById('mWaist').value);
-            const chest = parseFloat(document.getElementById('mChest').value) || null;
-            const arm = parseFloat(document.getElementById('mArm').value) || null;
+            const w = parseTrFloat(document.getElementById('mWeight')?.value);
+            const waist = parseTrFloat(document.getElementById('mWaist')?.value);
+            const chest = parseTrFloat(document.getElementById('mChest')?.value) || null;
+            const arm = parseTrFloat(document.getElementById('mArm')?.value) || null;
 
-            if (!w || !waist) {
-                alert("Lütfen kilo ve bel ölçüsünü girin.");
+            if (isNaN(w) || isNaN(waist)) {
+                showToast("Lütfen en azından kilo ve bel ölçüsünü gir.", "error");
                 return;
             }
 
             const now = new Date();
             const dateStr = `${now.getDate()} ${now.toLocaleString('tr-TR', { month: 'short' })}`;
             state.metrics.push({ date: dateStr, weight: w, waist: waist });
-            localStorage.setItem('fitpro_metrics', JSON.stringify(state.metrics));
-
-            renderChartSafely();
+            lsSet('fitpro_metrics', JSON.stringify(state.metrics));
+            renderMetricsChart();
 
             addToSyncQueue({
                 action: "logMetric",
@@ -1247,31 +1911,33 @@
                 chest: chest,
                 arm: arm
             });
-
-            alert("Ölçüm başarıyla kaydedildi!");
+            showToast("Sabah ölçümün tabloya kaydedildi!", "success");
         }
 
-        function renderChartSafely() {
+        function renderMetricsChart() {
             const canvas = document.getElementById('metricsChart');
-            if (!canvas) return;
+            if (!canvas || typeof Chart === 'undefined') return;
             const ctx = canvas.getContext('2d');
-            if (!ctx) return;
 
-            if (chartInstance) {
-                chartInstance.data.labels = state.metrics.map(m => m.date);
-                chartInstance.data.datasets[0].data = state.metrics.map(m => m.weight);
-                chartInstance.data.datasets[1].data = state.metrics.map(m => m.waist);
-                chartInstance.update();
+            const labels = state.metrics.map(m => m.date);
+            const weights = state.metrics.map(m => m.weight);
+            const waists = state.metrics.map(m => m.waist);
+
+            if (metricsChartInstance) {
+                metricsChartInstance.data.labels = labels;
+                metricsChartInstance.data.datasets[0].data = weights;
+                metricsChartInstance.data.datasets[1].data = waists;
+                metricsChartInstance.update();
                 return;
             }
 
-            chartInstance = new Chart(ctx, {
+            metricsChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: state.metrics.map(m => m.date),
+                    labels: labels,
                     datasets: [
-                        { label: 'Kilo (kg)', data: state.metrics.map(m => m.weight), borderColor: '#10b981', tension: 0.3 },
-                        { label: 'Bel (cm)', data: state.metrics.map(m => m.waist), borderColor: '#3b82f6', tension: 0.3 }
+                        { label: 'Kilo (kg)', data: weights, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.3, fill: true },
+                        { label: 'Bel (cm)', data: waists, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.08)', tension: 0.3, fill: false }
                     ]
                 },
                 options: {
@@ -1286,11 +1952,111 @@
             });
         }
 
-        function syncAllWithSheets() {
-            localStorage.removeItem('fitpro_cached_prog');
-            fetchProgramFromSheets();
-            fetchTodaySupplementsFromSheets();
+        function populateExerciseDropdown() {
+            const sel = document.getElementById('exerciseChartSelect');
+            if (!sel) return;
+
+            const weightedSet = new Set();
+            state.historyLogs.forEach(r => {
+                const kg = parseTrFloat(r.Kilo_kg);
+                if (!isNaN(kg) && kg > 0 && r.Egzersiz_Adi) {
+                    weightedSet.add(String(r.Egzersiz_Adi).trim());
+                }
+            });
+
+            const list = Array.from(weightedSet).sort();
+            if (list.length === 0) {
+                sel.innerHTML = '<option value="">Henüz veri yok</option>';
+                return;
+            }
+
+            const prev = sel.value;
+            sel.innerHTML = list.map(ex => `<option value="${ex.replace(/"/g, '&quot;')}">${ex}</option>`).join('');
+            if (prev && list.includes(prev)) {
+                sel.value = prev;
+            } else if (list.includes("Dumbbell Bench Press")) {
+                sel.value = "Dumbbell Bench Press";
+            }
+        }
+
+        function renderExerciseProgressChart() {
+            const sel = document.getElementById('exerciseChartSelect');
+            const canvas = document.getElementById('exerciseProgressChart');
+            if (!sel || !canvas || typeof Chart === 'undefined') return;
+
+            const targetEx = sel.value;
+            const byDate = {};
+            state.historyLogs.forEach(r => {
+                if (String(r.Egzersiz_Adi || '').trim() !== targetEx) return;
+                if (String(r.Tamamlandi || '').toUpperCase() !== 'EVET') return;
+                const dStr = String(r.Tarih || '').split('T')[0];
+                const kg = parseTrFloat(r.Kilo_kg) || 0;
+                if (!byDate[dStr] || kg > byDate[dStr]) byDate[dStr] = kg;
+            });
+
+            const sortedDates = Object.keys(byDate).sort();
+            const labels = sortedDates.map(d => {
+                const p = d.split('-');
+                return p.length === 3 ? `${p[2]}.${p[1]}` : d;
+            });
+            const values = sortedDates.map(d => byDate[d]);
+
+            const ctx = canvas.getContext('2d');
+            if (exChartInstance) {
+                exChartInstance.data.labels = labels;
+                exChartInstance.data.datasets[0].data = values;
+                exChartInstance.data.datasets[0].label = `${targetEx} (kg)`;
+                exChartInstance.update();
+                return;
+            }
+
+            exChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${targetEx} (kg)`,
+                        data: values,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        tension: 0.25,
+                        fill: true,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // MANUEL EŞİTLEME
+        // ==========================================
+        async function syncAllWithSheets() {
+            const icon = document.getElementById('syncIcon');
+            if (icon) icon.classList.add('fa-spin');
+
+            lsRemove('fitpro_cached_prog');
+            lsRemove('fitpro_cached_history');
+
+            await Promise.all([
+                fetchProgramFromSheets(),
+                fetchHistoryAndBuildDashboard(),
+                fetchTodaySupplementsFromSheets()
+            ]);
+
+            renderExercises();
             processSyncQueue();
+
+            if (icon) icon.classList.remove('fa-spin');
+            showToast("Google Tablo ile eşitlendi!", "success");
         }
     </script>
 </body>
