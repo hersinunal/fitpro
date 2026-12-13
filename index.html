@@ -16,13 +16,20 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: { 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857' },
-                        darkbg: '#090d16',
-                        cardbg: '#131b2e',
-                        accent: '#3b82f6'
+                        brand: { 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1' },
+                        darkbg: '#0b0c0e',
+                        cardbg: '#14161a',
+                        accent: '#38bdf8',
+                        slate: {
+                            50: '#f4f4f5', 100: '#f4f4f5', 200: '#e4e4e7', 300: '#d4d4d8',
+                            400: '#9ca3af', 500: '#71717a', 600: '#52525b', 700: '#32363f',
+                            800: '#24272e', 900: '#181a1f', 950: '#0e1013'
+                        }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
                     }
                 }
             }
@@ -34,12 +41,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap');
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0b0c0e;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
+        .font-kpi { font-family: 'Space Grotesk', 'Inter', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+        .font-tech { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
         .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -61,7 +71,7 @@
 <body class="bg-darkbg text-slate-100 min-h-screen overflow-x-hidden">
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toastBox" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md">
+    <div id="toastBox" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md">
         <i id="toastIcon" class="fa-solid fa-circle-check text-base"></i>
         <span id="toastText"></span>
     </div>
@@ -70,18 +80,18 @@
     <!-- 1. GÜVENLİK VE GİRİŞ EKRANI (AUTH OVERLAY) -->
     <!-- ========================================== -->
     <div id="authOverlay" class="fixed inset-0 z-50 bg-darkbg flex flex-col items-center justify-center p-4">
-        <div id="authCard" class="w-full max-w-xs bg-cardbg border border-slate-800 rounded-3xl p-6 shadow-2xl text-center space-y-5 transition-all">
+        <div id="authCard" class="w-full max-w-xs bg-cardbg border border-slate-800 border-t-2 border-t-brand-400 rounded-xl p-6 shadow-2xl text-center space-y-5 transition-all">
             <div class="flex flex-col items-center space-y-2">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white font-black text-2xl shadow-xl shadow-brand-500/25">
+                <div class="w-12 h-12 rounded-lg bg-slate-900 border border-brand-400/50 flex items-center justify-center text-brand-400 font-kpi font-bold text-xl">
                     40+
                 </div>
-                <h1 class="text-lg font-extrabold text-white tracking-wide mt-1">FIT-PRO <span class="text-brand-500">40</span> <span class="text-[10px] font-bold bg-brand-500/15 text-brand-400 px-1.5 py-0.5 rounded-md align-middle">V2</span></h1>
-                <p class="text-xs text-slate-400">Kişisel Performans & Takip Sistemi</p>
+                <h1 class="text-lg font-kpi font-bold text-white tracking-wide mt-1">FIT-PRO 40 <span class="inline-block w-2 h-2 rounded-full bg-brand-400 align-middle ml-0.5"></span></h1>
+                <p class="text-[10px] font-tech text-slate-400 uppercase">Strength Telemetry // OS 2.0</p>
             </div>
 
             <div class="space-y-3 pt-1">
                 <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN Kodu Girin"
-                    class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-2xl py-3 px-4 text-center text-lg font-bold tracking-widest text-white focus:outline-none transition placeholder:text-slate-500 placeholder:text-xs placeholder:tracking-normal">
+                    class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-xl py-3 px-4 text-center text-lg font-bold tracking-widest text-white focus:outline-none transition placeholder:text-slate-500 placeholder:text-xs placeholder:tracking-normal">
 
                 <div id="pinError" class="text-xs text-rose-400 font-semibold hidden flex items-center justify-center gap-1">
                     <i class="fa-solid fa-circle-exclamation"></i> Hatalı PIN kodu!
@@ -92,7 +102,7 @@
                     <span class="text-xs text-slate-400">Bu Cihazda Beni Hatırla</span>
                 </label>
 
-                <button type="button" id="loginBtn" onclick="checkPin()" class="w-full py-3 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white font-bold rounded-2xl text-xs flex justify-center items-center gap-2 shadow-lg shadow-brand-600/30 transition cursor-pointer">
+                <button type="button" id="loginBtn" onclick="checkPin()" class="w-full py-3 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white font-bold rounded-xl text-xs flex justify-center items-center gap-2 shadow-lg shadow-brand-600/30 transition cursor-pointer">
                     <i class="fa-solid fa-lock-open"></i> Giriş Yap
                 </button>
             </div>
@@ -106,22 +116,22 @@
     <div id="mainApp" class="hidden min-h-screen pb-safe">
 
         <!-- Header -->
-        <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-4 py-3 flex justify-between items-center">
+        <header class="bg-[#0e1013]/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white font-extrabold text-sm shadow-lg shadow-brand-500/20">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 border border-brand-400/50 flex items-center justify-center text-brand-400 font-kpi font-bold text-xs">
                     40+
                 </div>
                 <div>
-                    <h1 class="text-sm font-bold text-white leading-tight">FIT-PRO <span class="text-brand-500">40</span></h1>
-                    <p class="text-[10px] text-slate-400" id="syncStatus">● Bağlanıyor...</p>
+                    <h1 class="text-sm font-kpi font-bold text-white leading-tight tracking-wide flex items-center gap-1.5">FIT-PRO 40 <span class="w-1.5 h-1.5 rounded-full bg-brand-400 inline-block"></span></h1>
+                    <p class="text-[9px] font-tech text-slate-400 uppercase" id="syncStatus">● Bağlanıyor...</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="syncAllWithSheets()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-rotate text-brand-500" id="syncIcon"></i>
-                    <span class="text-[11px]">Eşitle</span>
+                <button type="button" onclick="syncAllWithSheets()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-md text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate text-brand-400" id="syncIcon"></i>
+                    <span class="text-[10px] font-tech uppercase">Eşitle</span>
                 </button>
-                <button type="button" onclick="lockApp()" title="Uygulamayı Kilitle" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 rounded-lg border border-slate-700 text-xs transition">
+                <button type="button" onclick="lockApp()" title="Uygulamayı Kilitle" class="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-md border border-slate-700 text-xs transition">
                     <i class="fa-solid fa-lock"></i>
                 </button>
             </div>
@@ -135,83 +145,83 @@
             <!-- ========================================== -->
             <section id="view-dashboard" class="app-view space-y-4">
 
-                <!-- Hero Card: Bugünün Görevi -->
-                <div id="dashHeroCard" class="bg-gradient-to-br from-cardbg via-cardbg to-emerald-950/40 p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+                <!-- Hero Card: Telemetri Durum Paneli -->
+                <div id="dashHeroCard" class="bg-cardbg p-4 rounded-xl border border-slate-800 border-t-2 border-t-brand-400 space-y-3">
                     <div class="flex justify-between items-center">
-                        <span id="dashTodayDate" class="text-[11px] text-slate-400 font-medium">Bugün</span>
-                        <span id="dashDayTypeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 uppercase tracking-wider">Yükleniyor</span>
+                        <span id="dashTodayDate" class="text-[10px] font-tech text-slate-400 uppercase">Bugün</span>
+                        <span id="dashDayTypeBadge" class="text-[10px] font-tech font-bold px-2 py-0.5 rounded bg-brand-400/10 text-brand-400 border border-brand-400/30 uppercase">Yükleniyor</span>
                     </div>
 
                     <div class="flex items-center justify-between gap-3">
                         <div>
-                            <h2 id="dashHeroTitle" class="text-base font-extrabold text-white leading-snug">Yükleniyor...</h2>
+                            <h2 id="dashHeroTitle" class="text-base font-kpi font-bold text-white leading-snug">Yükleniyor...</h2>
                             <p id="dashHeroSubtitle" class="text-xs text-slate-400 mt-0.5">Optimum V3 · Salı · Perşembe · Cmt · Paz</p>
                         </div>
-                        <div id="dashHeroIcon" class="w-11 h-11 shrink-0 rounded-2xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg">
+                        <div id="dashHeroIcon" class="w-10 h-10 shrink-0 rounded-lg bg-slate-900 text-brand-400 border border-slate-700 flex items-center justify-center text-base">
                             <i class="fa-solid fa-dumbbell"></i>
                         </div>
                     </div>
 
-                    <!-- Haftalık 4/4 Çubuğu -->
-                    <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800/80 space-y-2">
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-400 font-medium">Bu Hafta</span>
-                            <span id="dashWeekCount" class="font-bold text-brand-400">0 / 4 Antrenman</span>
+                    <!-- Haftalık 4/4 Telemetri Çubuğu -->
+                    <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center text-[10px]">
+                            <span class="font-tech text-slate-400 uppercase">Haftalık Tamamlanma</span>
+                            <span id="dashWeekCount" class="font-tech font-bold text-brand-400">0 / 4 Antrenman</span>
                         </div>
                         <div id="dashWeekPills" class="grid grid-cols-7 gap-1.5 text-center"></div>
                     </div>
 
                     <!-- Aksiyon Butonu -->
-                    <button type="button" id="dashStartBtn" onclick="goToTodayWorkout()" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 active:scale-[0.98] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition">
+                    <button type="button" id="dashStartBtn" onclick="goToTodayWorkout()" class="w-full py-2.5 bg-brand-500 hover:bg-brand-400 active:scale-[0.98] text-slate-950 font-bold rounded-lg text-xs flex items-center justify-center gap-2 transition">
                         <i class="fa-solid fa-play"></i> <span id="dashStartBtnText">Antrenmana Başla</span>
                     </button>
                 </div>
 
-                <!-- 2x2 Motivasyon KPI Kartları -->
-                <div class="grid grid-cols-2 gap-3">
+                <!-- 2x2 Telemetri KPI Kartları -->
+                <div class="grid grid-cols-2 gap-2.5">
                     <!-- Devamlılık -->
-                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                    <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 space-y-1">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Devamlılık</span>
-                            <i class="fa-solid fa-fire text-amber-400 text-xs"></i>
+                            <span class="text-[9px] font-tech text-slate-400 uppercase">Devamlılık</span>
+                            <i class="fa-solid fa-bolt text-brand-400 text-xs"></i>
                         </div>
-                        <div id="kpiAdherencePct" class="text-xl font-black text-white">--%</div>
+                        <div id="kpiAdherencePct" class="text-2xl font-kpi font-bold text-white">--%</div>
                         <div id="kpiAdherenceSub" class="text-[10px] text-slate-400">-- / -- planlanan seans</div>
                     </div>
 
                     <!-- Toplam Tonaj -->
-                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                    <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 space-y-1">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Toplam Yük</span>
+                            <span class="text-[9px] font-tech text-slate-400 uppercase">Toplam Yük</span>
                             <i class="fa-solid fa-weight-hanging text-brand-400 text-xs"></i>
                         </div>
-                        <div id="kpiTonnage" class="text-xl font-black text-white">-- Ton</div>
+                        <div id="kpiTonnage" class="text-2xl font-kpi font-bold text-white">-- Ton</div>
                         <div id="kpiTonnageSub" class="text-[10px] text-slate-400">-- kg kaldırıldı</div>
                     </div>
 
                     <!-- Toplam Tekrar & Set -->
-                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                    <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 space-y-1">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Toplam Tekrar</span>
-                            <i class="fa-solid fa-repeat text-blue-400 text-xs"></i>
+                            <span class="text-[9px] font-tech text-slate-400 uppercase">Toplam Tekrar</span>
+                            <i class="fa-solid fa-repeat text-brand-400 text-xs"></i>
                         </div>
-                        <div id="kpiReps" class="text-xl font-black text-white">--</div>
+                        <div id="kpiReps" class="text-2xl font-kpi font-bold text-white">--</div>
                         <div id="kpiSetsSub" class="text-[10px] text-slate-400">-- tamamlanan set</div>
                     </div>
 
                     <!-- Toplam Bisiklet -->
-                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-1 shadow-md">
+                    <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 space-y-1">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Toplam Bisiklet</span>
-                            <i class="fa-solid fa-person-biking text-purple-400 text-xs"></i>
+                            <span class="text-[9px] font-tech text-slate-400 uppercase">Kardiyo Süresi</span>
+                            <i class="fa-solid fa-stopwatch text-brand-400 text-xs"></i>
                         </div>
-                        <div id="kpiBike" class="text-xl font-black text-white">-- Sa</div>
+                        <div id="kpiBike" class="text-2xl font-kpi font-bold text-white">-- Sa</div>
                         <div id="kpiBikeSub" class="text-[10px] text-slate-400">-- dakika kardiyo</div>
                     </div>
                 </div>
 
                 <!-- Hızlı Su Takibi Barı -->
-                <div class="bg-cardbg p-3.5 rounded-2xl border border-slate-800 shadow-md space-y-2.5">
+                <div class="bg-cardbg p-3.5 rounded-xl border border-slate-800 shadow-md space-y-2.5">
                     <div class="flex justify-between items-center">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-sm">
@@ -234,7 +244,7 @@
                 </div>
 
                 <!-- Haftalık Tonaj Grafiği -->
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-md space-y-2">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 shadow-md space-y-2">
                     <div class="flex justify-between items-center">
                         <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                             <i class="fa-solid fa-chart-area text-brand-500"></i> Haftalık Tonaj Trendi (kg)
@@ -253,7 +263,7 @@
             <section id="view-workout" class="app-view hidden space-y-4">
 
                 <!-- Program Seçici & Gün Kartı -->
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 shadow-xl space-y-3">
                     <div class="flex justify-between items-center">
                         <span id="currentDayBadge" class="bg-brand-500/10 text-brand-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border border-brand-500/30">Salı</span>
                         <span id="targetDurationBadge" class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1 text-brand-500"></i> 35-40 Dk Güç + 25 Dk Bisiklet</span>
@@ -275,7 +285,7 @@
                 </div>
 
                 <!-- Canlı İlerleme & Tonaj Çubuğu -->
-                <div id="liveProgressBar" class="hidden bg-cardbg border border-slate-800 px-3.5 py-2.5 rounded-2xl space-y-1.5 shadow-md">
+                <div id="liveProgressBar" class="hidden bg-cardbg border border-slate-800 px-3.5 py-2.5 rounded-xl space-y-1.5 shadow-md">
                     <div class="flex justify-between items-center text-[11px]">
                         <span class="text-slate-400 font-semibold"><i class="fa-solid fa-bolt text-brand-400 mr-1"></i> Canlı Seans</span>
                         <span id="liveStatsText" class="font-bold text-white font-mono">0 / 0 Set · 0 kg</span>
@@ -286,7 +296,7 @@
                 </div>
 
                 <!-- Gelişmiş Dinlenme Sayacı (45s / 60s / 90s) -->
-                <div id="timerBar" class="bg-cardbg border border-slate-800 p-3.5 rounded-2xl space-y-2 shadow-md">
+                <div id="timerBar" class="bg-cardbg border border-slate-800 p-3.5 rounded-xl space-y-2 shadow-md">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <div class="bg-blue-500/10 text-blue-400 p-2 rounded-xl border border-blue-500/20">
@@ -315,7 +325,7 @@
                 </div>
 
                 <!-- Kardiyo Kartı (Düzenlenebilir Dakika!) -->
-                <div id="cardioSection" class="hidden bg-cardbg border border-slate-800 p-4 rounded-2xl space-y-3 shadow-xl">
+                <div id="cardioSection" class="hidden bg-cardbg border border-slate-800 p-4 rounded-xl space-y-3 shadow-xl">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
                             <div class="p-2.5 bg-amber-500/10 text-amber-500 rounded-xl border border-amber-500/20">
@@ -353,7 +363,7 @@
             <!-- VIEW 3: GEÇMİŞ (HISTORY)                   -->
             <!-- ========================================== -->
             <section id="view-history" class="app-view hidden space-y-4">
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl flex justify-between items-center">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 shadow-xl flex justify-between items-center">
                     <div>
                         <h2 class="text-sm font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-clock-rotate-left text-brand-500"></i> Geçmiş Loglar & Arşiv
@@ -366,7 +376,7 @@
                 </div>
 
                 <!-- Antrenman Geçmişi -->
-                <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                <div class="bg-cardbg border border-slate-800 rounded-xl overflow-hidden shadow-lg">
                     <div onclick="toggleSection('workoutSection')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 transition border-b border-slate-800/50">
                         <div class="flex items-center gap-2.5">
                             <div class="p-2 bg-emerald-500/10 text-brand-400 rounded-xl text-sm">
@@ -387,7 +397,7 @@
                 </div>
 
                 <!-- Takviye Geçmişi -->
-                <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                <div class="bg-cardbg border border-slate-800 rounded-xl overflow-hidden shadow-lg">
                     <div onclick="toggleSection('suppSection')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 transition border-b border-slate-800/50">
                         <div class="flex items-center gap-2.5">
                             <div class="p-2 bg-blue-500/10 text-accent rounded-xl text-sm">
@@ -412,7 +422,7 @@
             <!-- VIEW 4: TAKVİYE (SADELEŞTİRİLMİŞ PROTOKOL) -->
             <!-- ========================================== -->
             <section id="view-supplements" class="app-view hidden space-y-4">
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 shadow-xl flex justify-between items-center">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 shadow-xl flex justify-between items-center">
                     <div>
                         <h2 class="text-sm font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-capsules text-brand-500"></i> Güncel Takviye Rutini
@@ -432,7 +442,7 @@
             <section id="view-metrics" class="app-view hidden space-y-4">
 
                 <!-- Hareket Bazlı Güç İlerleme Grafiği -->
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3 shadow-md">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 space-y-3 shadow-md">
                     <div class="flex justify-between items-center gap-2">
                         <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                             <i class="fa-solid fa-arrow-trend-up text-brand-500"></i> Hareket Güç Gelişimi
@@ -447,7 +457,7 @@
                 </div>
 
                 <!-- Kilo & Bel Değişimi Grafiği -->
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3 shadow-md">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 space-y-3 shadow-md">
                     <h3 class="text-xs font-bold text-slate-200 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-accent"></i> Kilo & Bel Değişimi
                     </h3>
@@ -457,7 +467,7 @@
                 </div>
 
                 <!-- Yeni Vücut Ölçümü Ekle -->
-                <div class="bg-cardbg p-4 rounded-2xl border border-slate-800 space-y-3 shadow-md">
+                <div class="bg-cardbg p-4 rounded-xl border border-slate-800 space-y-3 shadow-md">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-ruler-combined text-brand-400"></i> Sabah Ölçümü Ekle
                     </h3>
@@ -485,7 +495,7 @@
                 </div>
 
                 <!-- Katlanabilir Yazio / Makro & Su Kaydı -->
-                <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden shadow-md">
+                <div class="bg-cardbg border border-slate-800 rounded-xl overflow-hidden shadow-md">
                     <div onclick="toggleSection('macroSection')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 transition">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-utensils text-amber-400 text-xs"></i>
@@ -673,7 +683,7 @@
             if (!box || !icon || !text) return;
 
             text.innerText = message;
-            box.className = "fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md toast-show";
+            box.className = "fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md toast-show";
             if (type === 'error') {
                 box.classList.add('bg-rose-950/95', 'border-rose-700', 'text-rose-200');
                 icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base";
@@ -990,7 +1000,7 @@
                 }
                 if (iconBox) {
                     iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-                    iconBox.className = "w-11 h-11 shrink-0 rounded-2xl bg-brand-500/20 text-brand-400 border border-brand-500/40 flex items-center justify-center text-xl";
+                    iconBox.className = "w-11 h-11 shrink-0 rounded-xl bg-brand-500/20 text-brand-400 border border-brand-500/40 flex items-center justify-center text-xl";
                 }
                 if (btn) {
                     btn.className = "w-full py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition";
@@ -1009,7 +1019,7 @@
                 }
                 if (iconBox) {
                     iconBox.innerHTML = '<i class="fa-solid fa-bed"></i>';
-                    iconBox.className = "w-11 h-11 shrink-0 rounded-2xl bg-blue-500/15 text-blue-400 border border-blue-500/30 flex items-center justify-center text-lg";
+                    iconBox.className = "w-11 h-11 shrink-0 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/30 flex items-center justify-center text-lg";
                 }
                 if (btn) {
                     btn.className = "w-full py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 border border-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition";
@@ -1022,7 +1032,7 @@
                 }
                 if (iconBox) {
                     iconBox.innerHTML = '<i class="fa-solid fa-dumbbell"></i>';
-                    iconBox.className = "w-11 h-11 shrink-0 rounded-2xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg";
+                    iconBox.className = "w-11 h-11 shrink-0 rounded-xl bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center text-lg";
                 }
                 if (btn) {
                     btn.className = "w-full py-2.5 bg-brand-600 hover:bg-brand-500 active:scale-[0.98] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition";
@@ -1194,17 +1204,26 @@
                 return;
             }
 
+            const grad = ctx.createLinearGradient(0, 0, 0, 150);
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+            grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
             dashChartInstance = new Chart(ctx, {
-                type: 'bar',
+                type: 'line',
                 data: {
                     labels: labels,
                     datasets: [{
                         label: 'Tonaj (kg)',
                         data: values,
-                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
-                        borderColor: '#10b981',
-                        borderWidth: 1,
-                        borderRadius: 6
+                        borderColor: '#38bdf8',
+                        backgroundColor: grad,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#38bdf8',
+                        pointBorderColor: '#0b0c0e',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 3.5,
+                        tension: 0.3,
+                        fill: true
                     }]
                 },
                 options: {
@@ -1213,14 +1232,17 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
+                            backgroundColor: '#14161a',
+                            borderColor: '#32363f',
+                            borderWidth: 1,
                             callbacks: {
                                 label: (ctxItem) => `${formatTrNum(ctxItem.raw)} kg`
                             }
                         }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10, family: 'JetBrains Mono' } } },
+                        y: { grid: { color: '#1e2128' }, ticks: { color: '#9ca3af', font: { size: 10, family: 'JetBrains Mono' } } }
                     }
                 }
             });
@@ -1257,7 +1279,7 @@
                 if (targetBadge) targetBadge.innerHTML = `<i class="fa-solid fa-bed mr-1 text-blue-400"></i> Tam Toparlanma`;
 
                 container.innerHTML = `
-                    <div class="bg-cardbg border border-slate-800 p-6 rounded-2xl text-center space-y-2 shadow-lg">
+                    <div class="bg-cardbg border border-slate-800 p-6 rounded-xl text-center space-y-2 shadow-lg">
                         <i class="fa-solid fa-bed text-3xl text-blue-400 mb-1"></i>
                         <h3 class="text-sm font-bold text-white">Tam Dinlenme Günü</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">Ağırlık ve bisiklet yok. İstersen yukarıdaki menüden başka bir günü seçip telafi antrenmanı yapabilirsin.</p>
@@ -1297,7 +1319,7 @@
             Object.keys(groups).forEach(grpKey => {
                 const groupItems = groups[grpKey];
                 let groupHTML = `
-                    <div class="bg-cardbg border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-md">
+                    <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 space-y-3 shadow-md">
                         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                             <span class="text-xs font-bold text-brand-400 tracking-wide uppercase"><i class="fa-solid fa-bolt mr-1"></i> ${grpKey}</span>
                             <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">${groupItems.length} Hareket</span>
@@ -1811,7 +1833,7 @@
             if (badge) badge.innerText = `${takenCount} / ${supps.length} Alındı`;
 
             container.innerHTML = supps.map((sup, idx) => `
-                <div class="bg-cardbg p-3.5 rounded-2xl border ${sup.taken ? 'border-brand-500/40' : 'border-slate-800'} flex items-center justify-between gap-2 shadow-md transition">
+                <div class="bg-cardbg p-3.5 rounded-xl border ${sup.taken ? 'border-brand-500/40' : 'border-slate-800'} flex items-center justify-between gap-2 shadow-md transition">
                     <div class="space-y-0.5">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="text-xs font-bold ${sup.taken ? 'text-brand-300' : 'text-white'}">${sup.name}</span>
@@ -1936,7 +1958,7 @@
                 data: {
                     labels: labels,
                     datasets: [
-                        { label: 'Kilo (kg)', data: weights, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.3, fill: true },
+                        { label: 'Kilo (kg)', data: weights, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', tension: 0.3, fill: true },
                         { label: 'Bel (cm)', data: waists, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.08)', tension: 0.3, fill: false }
                     ]
                 },
@@ -1945,8 +1967,8 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
                     scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                        x: { grid: { color: '#1e2128' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: '#1e2128' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
                     }
                 }
             });
@@ -2017,8 +2039,8 @@
                     datasets: [{
                         label: `${targetEx} (kg)`,
                         data: values,
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.14)',
                         tension: 0.25,
                         fill: true,
                         pointRadius: 4
@@ -2029,8 +2051,8 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                        x: { grid: { color: '#1e2128' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: '#1e2128' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
                     }
                 }
             });
